@@ -129,7 +129,7 @@ final class Motore
      * file JSON sotto storage/cache/mondo, uno per domanda. La versione entra
      * nella chiave come per le carte: alzarla rifa' tutto.
      *
-     * @param 'anno'|'eclissi'|'cicli' $operazione
+     * @param 'anno'|'eclissi'|'cicli'|'posizioni' $operazione
      * Con `$conserva` falso il risultato si calcola e non si scrive: e' il caso
      * dei luoghi scritti a mano, che sono centinaia di migliaia. Tenerne uno
      * per file permetterebbe a chiunque di riempire il disco un luogo alla

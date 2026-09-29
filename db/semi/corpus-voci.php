@@ -16,8 +16,8 @@ return [
 // ═══════════════════════════════════════════════════════════════════════════
 
 ['configurazione', 'stellium', 'tradizionale', 'Stellium',
- 'Piu' . "'" . ' pianeti raccolti in pochi gradi formano uno stellium. La tradizione guarda '
- . 'anzitutto quale ne sia il signore e in che dignita' . "'" . ' si trovi: e' . "'" . ' quello che governa '
+ 'Più pianeti raccolti in pochi gradi formano uno stellium. La tradizione guarda '
+ . 'anzitutto quale ne sia il signore e in che dignità si trovi: è quello che governa '
  . 'l\'intero grappolo. Dove cade, la casa è sovraccarica e le altre restano sguarnite.',
  8, 'stellium concentrazione'],
 ['configurazione', 'stellium', 'moderno', 'Stellium',

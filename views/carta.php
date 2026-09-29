@@ -133,6 +133,24 @@ $occhiello = match ($scheda['tipo'] ?? '') {
     </p>
   <?php endif; ?>
 
+  <?php if (($ritratto ?? null) !== null && count($ritratto['sezioni']) > 1): ?>
+    <section class="ritratto" id="ritratto">
+      <h2>Il ritratto</h2>
+      <p class="condotto registro-spiega">
+        La carta raccontata per intero, come la racconterebbe un astrologo: il temperamento, il
+        nucleo, il pianeta che d&agrave; il tono, la forma del cielo. Accanto a ogni paragrafo, in
+        piccolo, i fatti della carta da cui viene. Descrive tendenze, non un destino.
+      </p>
+      <?php foreach ($ritratto['sezioni'] as $s): ?>
+        <h3 class="lettura-sezione"><?= e($s['titolo']) ?></h3>
+        <?php if ($s['fatti'] !== ''): ?><p class="ritratto-fatti"><?= e($s['fatti']) ?></p><?php endif; ?>
+        <?php foreach (explode("\n\n", $s['testo']) as $paragrafo): ?>
+          <p class="ritratto-testo"><?= e($paragrafo) ?></p>
+        <?php endforeach; ?>
+      <?php endforeach; ?>
+    </section>
+  <?php endif; ?>
+
   <?php if (($lettura ?? null) !== null && $lettura['sezioni'] !== []): ?>
     <section class="lettura">
       <h2>La lettura</h2>
@@ -458,7 +476,7 @@ $occhiello = match ($scheda['tipo'] ?? '') {
     <h2>Da questa carta</h2>
     <div class="azioni">
       <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/transiti')) ?>">Il cielo di oggi sopra questa carta</a>
-      <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/sinastria')) ?>">Confronta con un'altra carta</a>
+      <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/sinastria')) ?>">Confronta con un'altra carta, anche dell'archivio</a>
       <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/derivate')) ?>">Le carte del tempo</a>
     </div>
   </nav>

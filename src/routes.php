@@ -21,6 +21,7 @@ use App\Admin\AccessoController;
 use App\Admin\ArchivioController as AdminArchivio;
 use App\Controllers\ArchivioController;
 use App\Controllers\MondoController;
+use App\Controllers\TarocchiController;
 use App\Admin\CorpusController;
 use App\Admin\GuestbookController as AdminGuestbook;
 use App\Admin\PannelloController;
@@ -66,6 +67,11 @@ $router->get('/mondo/anno',     [MondoController::class, 'anno']);
 $router->get('/mondo/eclissi',  [MondoController::class, 'eclissi']);
 $router->get('/mondo/cicli',    [MondoController::class, 'cicli']);
 $router->get('/mondo/carta',    [MondoController::class, 'carta']);
+
+// I tarocchi: la carta del giorno, il mazzo, la scheda di ogni carta.
+$router->get('/tarocchi',          [TarocchiController::class, 'giorno']);
+$router->get('/tarocchi/mazzo',    [TarocchiController::class, 'mazzo']);
+$router->get('/tarocchi/{chiave}', [TarocchiController::class, 'carta']);
 
 // --- Accesso ----------------------------------------------------------------
 $router->get('/accesso',  [AccessoController::class, 'modulo']);

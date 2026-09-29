@@ -24,14 +24,16 @@ NASA. Niente è approssimato e niente è inventato.
 | **La volta celeste** | Il cielo *vero* di quell'istante: le 3.229 stelle fino alla magnitudine 5,6 — tutte quelle che un occhio vede sotto un buon cielo — scelte fra le 8.872 del catalogo e disegnate se stanno sopra l'orizzonte, 88 costellazioni, eclittica, pianeti, la Luna nella fase e nell'inclinazione giuste, e il colore del cielo che segue l'altezza del Sole. |
 | **Il cielo, da dove e quando vuoi** | La volta si ingrandisce fino a dodici volte e si sposta — rotella, trascinamento, pizzico, tastiera — agendo sul `viewBox` dell'SVG: nessuna richiesta al server, e ingrandire mostra davvero più dettaglio invece di sgranare. Luogo a scelta fra 287.039, dalla ricerca per nome o dalla mappa; data e ora dal 1800 al 2399, con salti di dieci minuti, un'ora, un giorno. Ogni cielo ha un indirizzo proprio, che si salva e si manda. |
 | **La lettura** | Due registri affiancati — tradizionale (dignità, signorie, Lilly) e moderno (archetipi, Rudhyar) — montati per rilevanza, non concatenati. |
-| **Sinastria** | Rapida segno-contro-segno, o completa carta-contro-carta: aspetti incrociati, sovrapposizione delle case, composita di punti medi, **carta di Davison** — il cielo vero dell'istante a metà fra le due nascite, visto dal punto a metà fra i due luoghi — e quattro punteggi per area. |
+| **Il ritratto** | La carta raccontata per intero, «come la scriverebbe un astrologo»: il temperamento classico, il nucleo Sole-Luna-Ascendente, il pianeta che dà il tono, la forma del cielo, il modo di amare e di agire, la direzione. Ogni paragrafo porta i fatti della carta da cui viene. Vedi [Il ritratto](#il-ritratto). |
+| **Sinastria** | Con una persona nuova o con **una qualunque delle carte dell'archivio** — persone, eventi, fondazioni. Rapida segno-contro-segno, o completa carta-contro-carta: aspetti incrociati, sovrapposizione delle case, composita di punti medi, **carta di Davison** — il cielo vero dell'istante a metà fra le due nascite, visto dal punto a metà fra i due luoghi — e quattro punteggi per area. |
 | **Carte del tempo** | Transiti su data scelta, rivoluzione solare, progressioni secondarie, direzioni di arco solare, profezioni annuali. |
 | **Archivio** | **273 carte** di persone celebri, eventi storici e fondazioni di Stati — 166 persone, 83 eventi, 24 nazioni e istituzioni, dal 1801 al 2022 — calcolate e documentate dalla regia: ognuna con la fonte dei dati e la **classe Rodden** dell'ora, dalla AA dell'atto di nascita alla C dell'ora convenzionale. Si aprono come ogni altra carta. Vedi [L'archivio](#larchivio). |
 | **Il mondo** | L'astrologia mondiale. Gli **ingressi** del Sole nei segni cardinali e le **lunazioni** di un anno qualunque, eretti per una capitale a scelta. Il catalogo delle **eclissi** con serie di Saros, punto di massimo, visibilità dal luogo e i gradi che cadono sulle carte dell'archivio. I **cicli dei pianeti lenti** dal 1800 al 2399, con le congiunzioni triple, le mutazioni di Giove e Saturno e l'**indice ciclico di Barbault** in un grafico affiancato agli eventi storici. Le carte di evento, di fondazione e del mondo hanno una **lettura mondiale**: il Sole è chi governa, la Luna il popolo, e i pianeti sugli angoli vengono per primi. Vedi [Il mondo](#il-mondo). |
+| **Tarocchi** | La **carta del giorno** dal mazzo Rider-Waite-Smith (1909, pubblico dominio): una al giorno, la stessa per tutta la giornata, diritta o capovolta, con il messaggio per la giornata, il significato e il legame col cielo secondo la Golden Dawn — il pianeta, il segno o il decano della carta, dove cade nel tema di chi la estrae, e dove sta oggi. Il mazzo intero si sfoglia, carta per carta. Vedi [I tarocchi](#i-tarocchi). |
 | **Comunità** | Guestbook con due voti distinti (gradimento e attinenza), moderazione, statistiche pubbliche aggregate. |
 | **Regia** | Pannello per corpus, pagine redazionali, impostazioni, blocchi, registro accessi geolocalizzato offline. Tutte le carte salvate consultabili, e da ognuna una scheda per l'archivio. |
 
-**415 prove di regressione**, che non confrontano i risultati con altri programmi di
+**428 prove di regressione**, che non confrontano i risultati con altri programmi di
 astrologia — potrebbero sbagliare insieme — ma con fatti verificabili: agli equinozi il Sole
 risulta a 0° entro un centesimo di grado, la Stella Polare sta a un'altezza pari alla
 latitudine, a Longyearbyen il Sole non tramonta a giugno, l'equinozio del 2026 cade alle 14:46
@@ -140,6 +142,11 @@ php bin/importa-archivio.php --sostituisci  # riallinea ai semi i testi delle sc
 php bin/importa-archivio.php --ricalcola    # rifà le carte dai semi (lo slug pubblico resta)
 ```
 
+**Confrontare.** Da qualunque carta — la propria o una dell'archivio — la sinastria offre, accanto al
+modulo per una persona nuova, l'elenco delle carte dell'archivio: Einstein con Marie Curie, la
+propria carta con quella di un evento. Non si salva niente, perché le due carte esistono già, e il
+confronto ha un indirizzo che si può conservare.
+
 Una carta d'archivio è una carta come le altre — stesso motore, stesso permalink, stesse pagine
 di transiti, carte del tempo e sinastria — con accanto una scheda (tabella `archivio`) che la
 indica. Non conta nelle statistiche dei visitatori e un visitatore non la può cancellare.
@@ -211,6 +218,71 @@ file JSON sotto `storage/cache/mondo`, scritti una volta sola: tutti i cicli dal
 costano due secondi al primo accesso, poi niente. Le eclissi si chiedono al motore per decenni
 interi; per le capitali il risultato si conserva, per un luogo scritto a mano si calcola e basta,
 così nessuno può riempire il disco un luogo alla volta.
+
+---
+
+## Il ritratto
+
+Sotto ogni carta di persona, prima della lettura voce per voce, il **ritratto** racconta la carta
+per intero, in sette paragrafi composti dai fatti del cielo:
+
+| paragrafo | da che cosa viene |
+|---|---|
+| **Il temperamento** | l'elemento che prevale (collerico, sanguigno, melanconico, flemmatico, o misto), la modalità che prevale, e l'elemento quasi assente se ce n'è uno |
+| **Il nucleo** | il dialogo fra Sole e Luna secondo i loro elementi, e l'Ascendente |
+| **Il pianeta che dà il tono** | il dominante, scelto sommando dignità, vicinanza a un angolo, signoria sull'Ascendente e sul segno del Sole, aspetti stretti — e la pagina dice quali criteri hanno pesato |
+| **La forma del cielo** | la figura di Marc Edmund Jones (secchio, ciotola, locomotiva…), gli emisferi pieni, le configurazioni (T-quadrata, gran trigono, yod, stellium…) |
+| **Amare e agire** | l'elemento di Venere e quello di Marte |
+| **La direzione** | l'elemento del Medio Cielo |
+| **Per finire** | un richiamo: una carta descrive tendenze, non un destino |
+
+I testi sono 76 frammenti scritti a mano (`db/semi/corpus-ritratto.php`, ambiti `ritratto_*` del
+corpus, modificabili dal pannello), con due regole: toni prudenti («tende a», «la tradizione
+direbbe»), e mai un pronome o un aggettivo di genere riferito alla persona — si parla di «questa
+persona», di «una natura», di «un temperamento» — perché lo stesso testo vale per chiunque, anche
+per le carte dell'archivio. Con l'ora di nascita ignota spariscono Ascendente, emisferi e direzione,
+e la chiusura lo dice. Accanto a ogni paragrafo, in piccolo, i fatti da cui viene: il lettore vede
+perché la carta dice quello che dice.
+
+Il ritratto non è generato da un modello linguistico: è composto sul server, subito, sempre
+coerente con la carta, e i dati di nascita non escono da qui.
+
+---
+
+## I tarocchi
+
+`/tarocchi` offre la **carta del giorno**. La carta non si estrae a caso a ogni visita: è una
+funzione del giorno (sull'orologio di Roma) e di chi la chiede, firmata con la chiave del portale.
+Riaprire la pagina, o tornare la sera, mostra la stessa carta; domani ce n'è un'altra.
+
+«Chi la chiede» è:
+
+- la **carta natale** aperta in questa sessione, se c'è — allora la lettura si lega al tema: in
+  quale casa cade il segno o il decano della carta, quali pianeti di nascita ci stanno dentro, in
+  quale casa transita oggi il suo pianeta;
+- altrimenti un **cookie tecnico** con un numero a caso, valido un anno, che non contiene dati
+  personali e serve solo a questo. Non si limita per indirizzo IP: una famiglia sulla stessa rete
+  avrebbe avuto una carta sola, e sul telefono l'indirizzo cambia di continuo.
+
+La carta si scopre con un gesto (il retro, disegnato dal portale, e un pulsante) e può uscire
+**diritta o capovolta**, come nella tradizione di Waite. La lettura ha tre parti: il messaggio
+per la giornata, il significato della carta, il legame col cielo.
+
+**Il mazzo** è il Rider-Waite-Smith del 1909 — testi di Arthur Edward Waite, disegni di Pamela
+Colman Smith — di pubblico dominio anche in Italia dal 2022. Le 78 scansioni vengono da Wikimedia
+Commons, verificate file per file (licenza e impronta), portate a 600×1050 e 180×315 pixel in
+`assets/tarocchi/`; `assets/tarocchi/FONTI.md` le elenca una per una. `/tarocchi/mazzo` le mostra
+tutte, e ognuna ha la sua scheda con i due significati.
+
+**I testi** (`db/semi/tarocchi.php`) sono scritti per il portale sulla base di *The Pictorial Key
+to the Tarot* di Waite (1911, pubblico dominio): per ogni carta il significato diritto e capovolto,
+le parole chiave, e due messaggi per la giornata. **Le corrispondenze** sono quelle della Golden
+Dawn: gli arcani maggiori ai pianeti, ai segni e agli elementi, le carte numerate dal 2 al 10 ai 36
+decani (il Due di Bastoni è Marte nel primo decano dell'Ariete), gli assi agli elementi, le figure
+ai tratti di zodiaco secondo il *Book T*.
+
+I tarocchi sono presentati come strumento di riflessione, non di previsione, e i messaggi non danno
+mai consigli di salute, di denaro o legali.
 
 ---
 
@@ -371,18 +443,21 @@ src/
   Admin/             pannello di regia
   Archivio/          le schede dell'archivio pubblico
   Mondo/             astrologia mondiale: capitali, eclissi, cicli, colpi sull'archivio
+  Tarocchi/          il mazzo, l'estrazione del giorno, la lettura legata al tema
   Support/           telemetria, manutenzione, impostazioni, Markdown, indirizzi di rete
 views/               PHP puro, nessun templating
 assets/              css, js, sprite dei glifi (disegnati, non Unicode), Leaflet
+                     tarocchi/      le 78 carte Rider-Waite-Smith e le loro fonti
                      js/luoghi.js   completamento automatico, condiviso fra due pagine
                      js/cielo.js    volta navigabile + quadro «da dove e quando»
 bin/                 console, worker delle effemeridi, importatori (luoghi, stelle,
                      GeoIP, corpus, archivio)
 db/migrazioni/       SQL numerato, applicato una volta sola
-db/semi/             il corpus interpretativo e le 273 voci dell'archivio
+db/semi/             il corpus interpretativo e le 273 voci dell'archivio, i frammenti del ritratto,
+                     i 78 tarocchi
 deploy/              bootstrap, installazione, conf Apache
 docs/                DESIGN.md (il progetto per esteso), FONTI.md
-tests/               415 prove di regressione in 14 file
+tests/               428 prove di regressione in 15 file
 ```
 
 ---
@@ -503,6 +578,8 @@ Il portale tratta insieme **data-ora-luogo di nascita** e **indirizzi IP**. Chi 
 - **un permalink per persona**: due persone con gli stessi dati di nascita condividono il
   calcolo, ma non l'indirizzo né il nome;
 - **download** della ruota e della volta celeste come file SVG autonomi;
+- **un solo cookie oltre alla sessione**: quello dei tarocchi, un numero a caso che serve solo a
+  dare la stessa carta per tutto il giorno; l'informativa lo dice;
 - **nessun dato di nascita nella telemetria**: gli eventi registrano che un calcolo, una ricerca
   di luogo o una sinastria sono avvenuti, non con quali dati; delle richieste alle API
   (`/api/fuso?data=…&ora=…`, `/api/luoghi?q=…`) il registro accessi tiene il percorso, non la
@@ -577,6 +654,9 @@ richiede si cancella dopo trenta giorni.
   dati di nascita pubblicate da Astrotheme (Rodden, Gauquelin e altri collezionisti), per eventi e
   fondazioni INGV, USGS, NASA, la Commissione sull'11 settembre, le cronache d'epoca, e Nicholas
   Campion (*The Book of World Horoscopes*) per le carte di fondazione più note
+- **Tarocchi** — il mazzo Rider-Waite-Smith (1909), Arthur Edward Waite e Pamela Colman Smith,
+  pubblico dominio, scansioni da Wikimedia Commons (elenco in `assets/tarocchi/FONTI.md`); i
+  significati si rifanno a *The Pictorial Key to the Tarot* (1911)
 - **Astrologia mondiale** — le corrispondenze di Baigent, Campion e Harvey, *Mundane Astrology*
   (1984); l'indice ciclico e la lettura dei cicli di André Barbault, *Les astres et l'histoire*
   (1967)

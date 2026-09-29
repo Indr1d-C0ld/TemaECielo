@@ -14,6 +14,7 @@ use App\Core\Vista;
 use App\Corpus\Corpus;
 use App\Corpus\Mondana;
 use App\Corpus\Montatore;
+use App\Corpus\Ritratto;
 use App\Luogo\Gazetteer;
 use App\Grafica\RuotaTema;
 use App\Grafica\VoltaCeleste;
@@ -316,6 +317,7 @@ final class CalcolaController
 
         $lettura = null;
         $mondana = null;
+        $ritratto = null;
         try {
             // Una Repubblica o un terremoto non hanno «una vita emotiva»: le
             // carte di evento e di fondazione si leggono con le chiavi mondiali.
@@ -323,6 +325,7 @@ final class CalcolaController
                 $mondana = Mondana::monta($tema, (string) $scheda['tipo']);
             } else {
                 $lettura = (new Montatore(new Corpus($registro)))->monta($tema);
+                $ritratto = (new Ritratto())->monta($tema);
             }
         } catch (\Throwable $e) {
             registro('montaggio della lettura fallito: ' . $e->getMessage(), 'warn');
@@ -340,6 +343,7 @@ final class CalcolaController
             'gettone'  => $gettone,
             'lettura'  => $lettura,
             'mondana'  => $mondana,
+            'ritratto' => $ritratto,
             'registro' => $registro,
         ]));
 

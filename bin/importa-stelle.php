@@ -194,7 +194,7 @@ fclose($f);
 
 bene(number_format($messe, 0, ',', '.') . ' stelle su ' . number_format($lette, 0, ',', '.') . ' lette');
 if ($forzate > 0) {
-    bene($forzate . ' oltre il limite, tenute perche' . "'" . ' servono alle costellazioni');
+    bene($forzate . ' oltre il limite, tenute perché servono alle costellazioni');
 }
 
 // --- verifica ---------------------------------------------------------------

@@ -53,7 +53,15 @@ final class SinastriaController
         ]));
     }
 
-    /** GET /carta/{gettone}/sinastria — il modulo per la seconda persona */
+    /**
+     * GET /carta/{gettone}/sinastria — il modulo per la seconda persona, o
+     * (con ?con=slug) il confronto con una carta dell'archivio.
+     *
+     * La seconda carta puo' essere una qualunque delle carte pubblicate
+     * nell'archivio: persone, ma anche eventi e fondazioni — sovrapporre la
+     * propria carta a quella di un evento e' un confronto che la tradizione
+     * fa da sempre. Non si salva niente: le due carte esistono gia'.
+     */
     public function modulo(Request $r, array $argomenti): Response
     {
         $primo = $this->carta((string) ($argomenti['gettone'] ?? ''));
@@ -61,7 +69,13 @@ final class SinastriaController
             return $this->nonTrovata();
         }
 
+        $con = preg_replace('/[^a-z0-9-]/', '', (string) ($r->query('con') ?? '')) ?? '';
+        if ($con !== '') {
+            return $this->conArchivio($primo, $con);
+        }
+
         return Response::html(Vista::pagina('sinastria-modulo', [
+            'archivio' => $this->sceltaArchivio($primo['gettone']),
             'titolo'   => 'Sinastria con ' . ($primo['nome'] !== '' ? $primo['nome'] : 'questa carta'),
             'sezione'  => 'sinastria',
             'mappa'    => true,
@@ -146,26 +160,91 @@ final class SinastriaController
         // Senza nomi: la seconda persona non ha scelto di essere nel portale.
         Telemetria::evento('sinastria_completa');
 
-        $davison = $this->davison($primo['tema'], $secondo);
+        return $this->esito($primo, $secondo, $dati['nome'] !== '' ? $dati['nome'] : '', (string) $dati['luogo_nome'],
+            (string) $dati['data'], $avvisoOra, null);
+    }
+
+    /**
+     * Il confronto con una carta dell'archivio.
+     *
+     * @param array<string,mixed> $primo
+     */
+    private function conArchivio(array $primo, string $slug): Response
+    {
+        $voce = \App\Archivio\Archivio::perSlug($slug);
+        $secondo = $voce !== null ? $this->carta((string) $voce['gettone']) : null;
+        if ($voce === null || $secondo === null) {
+            Session::lampo('male', 'Quella carta non è nell\'archivio.');
+
+            return Response::redirect(url('/carta/' . $primo['gettone'] . '/sinastria'));
+        }
+        if ($secondo['gettone'] === $primo['gettone']) {
+            Session::lampo('male', 'Una carta confrontata con sé stessa non dice niente: scegline un\'altra.');
+
+            return Response::redirect(url('/carta/' . $primo['gettone'] . '/sinastria'));
+        }
+
+        Telemetria::evento('sinastria_archivio', $slug);
+
+        return $this->esito($primo, $secondo['tema'], (string) $voce['nome'], (string) $secondo['luogo_nome'],
+            (string) $secondo['data_nascita'], null, $voce);
+    }
+
+    /**
+     * La pagina del confronto, comune ai due casi.
+     *
+     * @param array<string,mixed> $primo
+     * @param array<string,mixed> $temaB
+     * @param array<string,mixed>|null $voceB la scheda d'archivio della seconda carta, se c'e'
+     */
+    private function esito(array $primo, array $temaB, string $nomeB, string $luogoB, string $dataB,
+                           ?string $avvisoOra, ?array $voceB): Response
+    {
+        // Il nome da mostrare della prima carta: quello della scheda, se e'
+        // una carta dell'archivio, altrimenti quello del visitatore.
+        $voceA = \App\Archivio\Archivio::perCalcoloGettone($primo['gettone']);
+        $nomeA = $voceA !== null ? (string) $voceA['nome'] : ($primo['nome'] !== '' ? $primo['nome'] : 'Primo');
 
         return Response::html(Vista::pagina('sinastria-esito', [
             'titolo'    => 'Sinastria',
             'sezione'   => 'sinastria',
             'primo'     => $primo,
             'temaA'     => $primo['tema'],
-            'temaB'     => $secondo,
-            'nomeB'     => $dati['nome'] !== '' ? $dati['nome'] : 'la seconda carta',
+            'temaB'     => $temaB,
+            'nomeB'     => $nomeB !== '' ? $nomeB : 'la seconda carta',
             'avvisoOra' => $avvisoOra,
-            'luogoB'    => $dati['luogo_nome'],
-            'dataB'     => $dati['data'],
-            'sinastria' => Sinastria::fra(
-                $primo['tema'], $secondo,
-                $primo['nome'] !== '' ? $primo['nome'] : 'Primo',
-                $dati['nome'] !== '' ? $dati['nome'] : 'Secondo',
-            ),
-            'gettone'   => $gettone,
-            'davison'   => $davison,
+            'luogoB'    => $luogoB,
+            'dataB'     => $dataB,
+            'voceB'     => $voceB,
+            'sinastria' => Sinastria::fra($primo['tema'], $temaB, $nomeA, $nomeB !== '' ? $nomeB : 'Secondo'),
+            'gettone'   => $primo['gettone'],
+            'davison'   => $this->davison($primo['tema'], $temaB),
         ]))->conIntestazione('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
+
+    /**
+     * Le carte dell'archivio fra cui scegliere, raggruppate per tipo e in
+     * ordine di nome; senza la carta di partenza.
+     *
+     * @return array<string,list<array{slug:string,nome:string,anno:string}>>
+     */
+    private function sceltaArchivio(string $escludi): array
+    {
+        $fuori = [];
+        foreach (Database::righe(
+            'SELECT a.slug, a.nome, a.tipo, YEAR(s.data_nascita) AS anno
+               FROM archivio a
+               JOIN calcoli c ON c.id = a.calcolo_id
+               JOIN calcoli_soggetti cs ON cs.calcolo_id = c.id AND cs.ruolo = \'primo\'
+               JOIN soggetti s ON s.id = cs.soggetto_id
+              WHERE a.pubblicata = 1 AND c.gettone <> ?
+              ORDER BY a.tipo, a.nome',
+            [$escludi],
+        ) as $r) {
+            $fuori[(string) $r['tipo']][] = ['slug' => (string) $r['slug'], 'nome' => (string) $r['nome'], 'anno' => (string) $r['anno']];
+        }
+
+        return $fuori;
     }
 
     /**

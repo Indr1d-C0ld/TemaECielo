@@ -19,6 +19,9 @@ $fasi = [
     ['F10', 'L\'anno mondiale',  'fatta',    'Ingressi del Sole e lunazioni, per una capitale.'],
     ['F11', 'Le eclissi',       'fatta',    'Catalogo con Saros, visibilità e colpi sull\'archivio.'],
     ['F12', 'I cicli',          'fatta',    'I pianeti lenti dal 1800 al 2399 e l\'indice di Barbault.'],
+    ['F13', 'Confronti',        'fatta',    'La sinastria anche con le carte dell\'archivio.'],
+    ['F14', 'Il ritratto',      'fatta',    'La carta raccontata per intero, come da un astrologo.'],
+    ['F15', 'I tarocchi',       'fatta',    'La carta del giorno dal mazzo Rider-Waite-Smith.'],
 ];
 ?>
 <section class="soglia">

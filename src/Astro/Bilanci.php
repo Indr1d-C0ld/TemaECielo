@@ -181,9 +181,9 @@ final class Bilanci
             $ampiezza <= 120.0 =>
                 ['fascio', 'Fascio', 'Tutti i corpi raccolti in un quarto di cielo: energia concentrata su pochi fronti.'],
             $manico !== null && $ampiezzaGruppo <= 186.0 =>
-                ['secchio', 'Secchio', 'I corpi in meta' . "'" . ' cielo, con uno isolato che fa da manico: tutto passa di li' . "'" . '.'],
+                ['secchio', 'Secchio', 'I corpi in metà cielo, con uno isolato che fa da manico: tutto passa di lì.'],
             $ampiezza <= 186.0 =>
-                ['ciotola', 'Ciotola', 'I corpi in una meta' . "'" . ' di cielo: un emisfero pieno e uno vuoto.'],
+                ['ciotola', 'Ciotola', 'I corpi in una metà di cielo: un emisfero pieno e uno vuoto.'],
             $vuotoMax >= 90.0 && $vuotoMax <= 130.0 =>
                 ['locomotiva', 'Locomotiva', 'Due terzi di cielo occupati e un terzo vuoto: una spinta che traina.'],
             self::altalena($vuoti) =>

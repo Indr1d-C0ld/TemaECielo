@@ -124,7 +124,7 @@ foreach ($voci as $v) {
 }
 $pdo->commit();
 
-bene($nuove . ' voci scritte, ' . (count($voci) - $nuove) . ' gia' . "'" . ' presenti e lasciate stare');
+bene($nuove . ' voci scritte, ' . (count($voci) - $nuove) . ' già presenti e lasciate stare');
 
 // --- copertura --------------------------------------------------------------
 titolo('Copertura');

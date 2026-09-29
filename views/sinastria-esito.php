@@ -175,9 +175,19 @@ $nomeA = $sinastria['nomi']['a'];
     </div>
   <?php endif; ?>
 
-  <p class="nota-piccola">
-    Questa pagina non viene conservata: per rivederla, rifai il confronto dalla
-    <a href="<?= e(url('/carta/' . $gettone)) ?>">carta <?= e(\App\Corpus\Lingua::inserisci('di %s', $nomeA)) ?></a>.
-    I dati della seconda persona non sono stati archiviati.
-  </p>
+  <?php $indirizzoA = \App\Archivio\Archivio::indirizzoDi($gettone); ?>
+  <?php if (($voceB ?? null) !== null): ?>
+    <p class="nota-piccola">
+      La seconda carta &egrave; nell'archivio:
+      <a href="<?= e(url('/archivio/' . $voceB['slug'])) ?>"><?= e((string) $voceB['nome']) ?></a>.
+      Questo confronto ha un indirizzo che si pu&ograve; conservare; per un'altra carta, torna al
+      <a href="<?= e(url('/carta/' . $gettone . '/sinastria')) ?>">modulo della sinastria</a>.
+    </p>
+  <?php else: ?>
+    <p class="nota-piccola">
+      Questa pagina non viene conservata: per rivederla, rifai il confronto dalla
+      <a href="<?= e(url($indirizzoA)) ?>">carta <?= e(\App\Corpus\Lingua::inserisci('di %s', $nomeA)) ?></a>.
+      I dati della seconda persona non sono stati archiviati.
+    </p>
+  <?php endif; ?>
 </article>

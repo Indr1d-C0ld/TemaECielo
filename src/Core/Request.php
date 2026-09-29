@@ -59,6 +59,14 @@ final class Request
         return is_string($v) ? $v : $predefinito;
     }
 
+    /** Un cookie, solo se e' una stringa: come query() e post(). */
+    public function cookie(string $chiave): ?string
+    {
+        $v = $_COOKIE[$chiave] ?? null;
+
+        return is_string($v) ? $v : null;
+    }
+
     public function post(string $chiave, ?string $predefinito = null): ?string
     {
         $v = $_POST[$chiave] ?? null;

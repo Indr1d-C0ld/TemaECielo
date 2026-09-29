@@ -1041,6 +1041,40 @@ details.ciclo { border-top: 1px solid var(--filo-tenue); padding: .4rem 0; }
 details.ciclo summary { cursor: pointer; list-style-position: outside; }
 details.ciclo summary h2 { display: inline; font-size: 1.15rem; }
 
+/* Sinastria con una carta dell'archivio */
+.confronto-archivio { margin: 1.4rem 0 2rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--filo-tenue); }
+.confronto-archivio select { flex: 1; min-width: min(16rem, 100%); max-width: 100%; }
+
+/* Il ritratto */
+.ritratto { margin: 2rem 0 2.6rem; }
+.ritratto-fatti { margin: -.4rem 0 .5rem; font-size: .8rem; color: var(--attenuato); letter-spacing: .02em; }
+.ritratto-testo { max-width: 68ch; margin: 0 0 1.2rem; line-height: 1.7; }
+.ritratto-testo::first-letter { color: var(--oro-chiaro); }
+
+/* I tarocchi */
+.tarocco-rito { display: grid; grid-template-columns: minmax(0, 15rem) 1fr; gap: 2rem; align-items: center; margin: 1.6rem 0; }
+.tarocco-retro { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .35)); }
+.tarocco-retro .tr-fondo { fill: var(--notte, #0d1226); stroke: var(--oro, #c9a227); stroke-width: 2; }
+.tarocco-retro .tr-cornice { fill: none; stroke: var(--oro, #c9a227); stroke-width: 1.4; }
+.tarocco-retro .tr-sottile { stroke-width: .7; opacity: .7; }
+.tarocco-retro .tr-stella { fill: var(--oro-chiaro, #e2c766); opacity: .75; }
+.tarocco-retro .tr-astro { fill: var(--oro, #c9a227); }
+.tarocco-estratto { display: grid; grid-template-columns: minmax(0, 18rem) 1fr; gap: 2.2rem; align-items: start; margin: 1.6rem 0; }
+.tarocco-figura { margin: 0; }
+.tarocco-figura img { width: 100%; height: auto; display: block; border-radius: 10px;
+                      box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+.tarocco-figura.rovesciata img { transform: rotate(180deg); }
+.tarocco-figura figcaption { text-align: center; margin-top: .5rem; }
+.tarocco-testo h2 { margin-top: 0; }
+.tarocco-parole { color: var(--oro-chiaro); font-size: .86rem; letter-spacing: .04em; margin: -.3rem 0 1rem; }
+.tarocco-messaggio { font-size: 1.12rem; line-height: 1.7; border-left: 2px solid var(--oro); padding-left: 1rem; }
+.mazzo { list-style: none; padding: 0; margin: 1rem 0 2rem; display: grid;
+         grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1rem; }
+.mazzo a { display: block; text-decoration: none; text-align: center; font-size: .8rem; color: var(--testo); }
+.mazzo img { width: 100%; height: auto; display: block; border-radius: 6px; margin-bottom: .35rem;
+             box-shadow: 0 3px 10px rgba(0, 0, 0, .3); }
+.mazzo a:hover img { outline: 2px solid var(--oro); }
+
 /* ===========================================================================
    Adattamento a schermi stretti e a dita
 
@@ -1158,4 +1192,9 @@ details.ciclo summary h2 { display: inline; font-size: 1.15rem; }
 
 @media (max-width: 620px) {
   .definizioni-rodden div { grid-template-columns: 1fr; gap: 2px; }
+}
+
+@media (max-width: 620px) {
+  .tarocco-rito, .tarocco-estratto { grid-template-columns: 1fr; }
+  .tarocco-rito svg, .tarocco-figura { max-width: 15rem; margin: 0 auto; }
 }

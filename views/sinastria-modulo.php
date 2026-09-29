@@ -1,5 +1,8 @@
 <?php
-/** @var array<string,mixed> $primo @var array<string,mixed> $dati @var array<string,string> $errori */
+/**
+ * @var array<string,mixed> $primo @var array<string,mixed> $dati @var array<string,string> $errori
+ * @var array<string,list<array{slug:string,nome:string,anno:string}>> $archivio
+ */
 $v = static fn (string $k, string $pre = ''): string => (string) ($dati[$k] ?? $pre);
 $err = static fn (string $k): string => isset($errori[$k])
     ? '<p class="errore-campo">' . e($errori[$k]) . '</p>' : '';
@@ -14,6 +17,33 @@ $err = static fn (string $k): string => isset($errori[$k])
     <div><dt>Nata il</dt><dd><?= e(date('j/n/Y', strtotime((string) $primo['data_nascita']))) ?></dd></div>
     <div><dt>A</dt><dd><?= e((string) $primo['luogo_nome']) ?></dd></div>
   </dl>
+
+  <?php if ($archivio !== []): ?>
+    <section class="confronto-archivio">
+      <h2>Con una carta dell'archivio</h2>
+      <p class="condotto">
+        Una delle carte gi&agrave; calcolate e documentate: una persona celebre, ma anche un evento o la
+        fondazione di uno Stato &mdash; sovrapporre la propria carta a quella di un evento &egrave; un
+        confronto che la tradizione fa da sempre.
+      </p>
+      <form method="get" action="<?= e(url('/carta/' . $gettone . '/sinastria')) ?>" class="filtri">
+        <label class="tenue piccolo" for="con">Confronta con</label>
+        <select id="con" name="con" required>
+          <option value="">&mdash; scegli &mdash;</option>
+          <?php foreach ($archivio as $tipo => $voci): ?>
+            <optgroup label="<?= e(\App\Archivio\Archivio::TIPI[$tipo] ?? $tipo) ?>">
+              <?php foreach ($voci as $x): ?>
+                <option value="<?= e($x['slug']) ?>"><?= e($x['nome']) ?> (<?= e($x['anno']) ?>)</option>
+              <?php endforeach; ?>
+            </optgroup>
+          <?php endforeach; ?>
+        </select>
+        <button type="submit" class="bottone">Confronta</button>
+      </form>
+    </section>
+
+    <h2>Con una carta nuova</h2>
+  <?php endif; ?>
 
   <p class="condotto">
     Servono i dati di nascita della seconda persona. Valgono le stesse regole della prima:

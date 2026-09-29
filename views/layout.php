@@ -17,6 +17,7 @@ $voci = [
     ['/sinastria',   'Sinastria',    'sinastria',   false],
     ['/archivio',    'Archivio',     'archivio',    false],
     ['/mondo',       'Mondo',        'mondo',       false],
+    ['/tarocchi',    'Tarocchi',     'tarocchi',    false],
     ['/statistiche', 'Statistiche',  'statistiche', false],
     ['/guestbook',   'Guestbook',    'guestbook',   false],
 ];

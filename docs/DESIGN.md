@@ -1169,3 +1169,50 @@ Il corpus e molti messaggi usavano l'apostrofo della macchina da scrivere («e'�
 Un convertitore che lavora sui soli letterali di stringa, lasciando stare le query SQL e i
 commenti, ha riallineato semi, codice e 150 testi del database; una prova tiene il conto.
 
+---
+
+## 24. Poscritto a confronti, ritratto e tarocchi
+
+Tre aggiunte chieste dall'utente: il confronto con le carte dell'archivio (F13), il ritratto
+descrittivo (F14), la carta dei tarocchi del giorno (F15).
+
+### 24.1 Il ritratto è composto, non generato
+
+Per il ritratto si è valutato anche un modello linguistico locale (la workstation Ollama della
+stessa rete). Si è scelto di comporlo sul server da frammenti scritti a mano: è immediato, è sempre
+coerente con i fatti della carta, non dipende da una macchina che può essere spenta, e i dati di
+nascita non escono da qui. La prosa ha meno varietà, e il prezzo si paga scrivendo bene i frammenti.
+
+### 24.2 Una voce senza genere
+
+Gli stessi testi valgono per Marilyn Monroe, per Einstein e per il visitatore anonimo: nessun
+pronome, nessun aggettivo accordato alla persona. Si scrive di «questa persona», «una natura»,
+«un temperamento», e gli aggettivi si accordano con quelle parole.
+
+### 24.3 Il dominante dichiara i suoi criteri
+
+Non esiste un metodo solo per il pianeta dominante. Il portale somma i criteri su cui quasi tutti
+concordano — dignità e casa, vicinanza a un angolo, signoria sull'Ascendente e sul segno del Sole,
+aspetti stretti — e mostra quali hanno pesato. Un'affermazione che si può controllare vale più di
+una che si deve credere.
+
+### 24.4 Una carta al giorno senza tenere niente
+
+La carta del giorno è un'impronta del giorno e di chi la chiede, firmata con la chiave del portale:
+nessuna tabella, nessun registro delle estrazioni. «Chi la chiede» è la carta natale aperta, se c'è,
+altrimenti un cookie tecnico con un numero a caso. Il limite per indirizzo IP è stato scartato: una
+famiglia sulla stessa rete avrebbe avuto una carta sola, e il telefono cambia indirizzo di continuo.
+Chi cancella il cookie può riestrarre: è un rito, non una risorsa da proteggere.
+
+### 24.5 Il pubblico dominio va verificato file per file
+
+Le 78 carte Rider-Waite-Smith sono di pubblico dominio in Italia dal 2022 (Pamela Colman Smith è
+morta nel 1951), ma le scansioni sono file di qualcuno: ognuna è stata controllata sull'API di
+Wikimedia Commons (licenza «Public domain») e scaricata verificandone l'impronta. L'elenco sta in
+`assets/tarocchi/FONTI.md`.
+
+### 24.6 Un apostrofo non è sempre un accento
+
+Le prove che vegliano sugli accenti hanno imparato che «po'», «di'», «va'», «fa'», «sta'» e «da'» si
+scrivono con l'apostrofo. Il resto no.
+

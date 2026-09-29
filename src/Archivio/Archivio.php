@@ -75,6 +75,20 @@ final class Archivio
         return $slug !== null ? '/archivio/' . $slug : '/carta/' . $gettone;
     }
 
+    /**
+     * La scheda pubblicata di una carta, a partire dal suo gettone.
+     *
+     * @return array<string,mixed>|null
+     */
+    public static function perCalcoloGettone(string $gettone): ?array
+    {
+        return Database::riga(
+            'SELECT a.* FROM archivio a JOIN calcoli c ON c.id = a.calcolo_id
+              WHERE c.gettone = ? AND a.pubblicata = 1 LIMIT 1',
+            [$gettone],
+        );
+    }
+
     /** La scheda di una carta, se ce l'ha. @return array<string,mixed>|null */
     public static function perCalcolo(int $calcoloId): ?array
     {

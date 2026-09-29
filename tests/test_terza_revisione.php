@@ -63,7 +63,9 @@ prova('Gli aspetti agli angoli hanno una frase, in tutti e due i registri', stat
 });
 
 prova('Nel corpus niente piu\' accenti ad apostrofo («e\'», «piu\'»)', static function () {
-    $n = (int) Database::valore("SELECT COUNT(*) FROM testi WHERE CONCAT(titolo, ' ', corpo) REGEXP '[aeiou]\\'([^a-zA-Z]|$)'");
+    // «po'» e gli imperativi tronchi («di'», «va'»...) vogliono l'apostrofo.
+    $n = (int) Database::valore("SELECT COUNT(*) FROM testi WHERE REGEXP_REPLACE(CONCAT(titolo, ' ', corpo),
+        '(^|[^a-zA-Z])(po|di|va|fa|sta|da)\\'', '') REGEXP '[aeiou]\\'([^a-zA-Z]|$)'");
     return $n === 0 ?: "{$n} testi";
 });
 
