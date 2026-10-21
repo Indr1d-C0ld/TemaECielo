@@ -64,32 +64,54 @@ final class Mondo
      * nuovo — scritto adesso — o se non c'e' nessuna capitale: senza questa
      * regola, dopo un luogo scritto a mano non si tornava piu' a una capitale.
      *
-     * @return array{chiave:string,nome:string,lat:float,lon:float,fuso:string,alt:int}
+     * Con `$id` arriva un luogo gia' scelto da un elenco: vale finche' il testo
+     * e' ancora quello della scelta. Serve ai nomi che non bastano a se'
+     * stessi — c'e' un Castelnuovo in ogni provincia, e il primo che la ricerca
+     * trova e' in Montenegro.
+     *
+     * @return array{chiave:string,nome:string,contesto:string,id:int,lat:float,lon:float,fuso:string,alt:int}
      */
-    public static function luogo(?string $chiave, ?string $testo = null, ?string $era = null): array
+    public static function luogo(?string $chiave, ?string $testo = null, ?string $era = null, int $id = 0): array
     {
         $testo = trim((string) $testo);
         $capitale = isset(self::CAPITALI[(string) $chiave]);
         if ($capitale && $era !== null && $testo === trim($era)) {
             $testo = '';
         }
+        if (!$capitale && $id > 0 && ($testo === '' || ($era !== null && $testo === trim($era)))) {
+            $scelto = Gazetteer::perId($id);
+            if ($scelto !== null && Tempo::zonaValida((string) $scelto['fuso'])) {
+                return self::daGazetteer($scelto);
+            }
+        }
         if ($testo !== '' && mb_strlen($testo) >= 3) {
             $trovato = Gazetteer::cerca(mb_substr($testo, 0, 120), null, 1)[0] ?? null;
             if ($trovato !== null && Tempo::zonaValida((string) $trovato['fuso'])) {
-                return [
-                    'chiave' => '',
-                    'nome'   => (string) $trovato['nome'],
-                    'lat'    => (float) $trovato['lat'],
-                    'lon'    => (float) $trovato['lon'],
-                    'fuso'   => (string) $trovato['fuso'],
-                    'alt'    => (int) ($trovato['altitudine'] ?? 0),
-                ];
+                return self::daGazetteer($trovato);
             }
         }
         $chiave = isset(self::CAPITALI[(string) $chiave]) ? (string) $chiave : 'roma';
         [$nome, $lat, $lon, $fuso, $alt] = self::CAPITALI[$chiave];
 
-        return ['chiave' => $chiave, 'nome' => $nome, 'lat' => $lat, 'lon' => $lon, 'fuso' => $fuso, 'alt' => $alt];
+        return ['chiave' => $chiave, 'nome' => $nome, 'contesto' => '', 'id' => 0, 'lat' => $lat, 'lon' => $lon, 'fuso' => $fuso, 'alt' => $alt];
+    }
+
+    /**
+     * @param array<string,mixed> $g  una riga del gazetteer
+     * @return array{chiave:string,nome:string,contesto:string,id:int,lat:float,lon:float,fuso:string,alt:int}
+     */
+    private static function daGazetteer(array $g): array
+    {
+        return [
+            'chiave'   => '',
+            'nome'     => (string) $g['nome'],
+            'contesto' => (string) ($g['contesto'] ?? ''),
+            'id'       => (int) ($g['id'] ?? 0),
+            'lat'      => (float) $g['lat'],
+            'lon'      => (float) $g['lon'],
+            'fuso'     => (string) $g['fuso'],
+            'alt'      => (int) ($g['altitudine'] ?? 0),
+        ];
     }
 
     /** Da giorno giuliano UT a istante Unix. */

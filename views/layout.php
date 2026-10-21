@@ -134,6 +134,10 @@ $voci[] = Auth::amministratore()
   <script src="<?= e(risorsa('js/luoghi.js')) ?>" nonce="<?= e(nonce()) ?>" defer></script>
   <script src="<?= e(risorsa('js/mappa.js')) ?>" nonce="<?= e(nonce()) ?>" defer></script>
 <?php endif; ?>
+<?php if (($luoghi ?? false) === true): ?>
+  <script src="<?= e(risorsa('js/luoghi.js')) ?>" nonce="<?= e(nonce()) ?>" defer></script>
+  <script src="<?= e(risorsa('js/domanda.js')) ?>" nonce="<?= e(nonce()) ?>" defer></script>
+<?php endif; ?>
 <?php if (($cielo ?? false) === true): ?>
   <script src="<?= e(risorsa('js/cielo.js')) ?>" nonce="<?= e(nonce()) ?>" defer></script>
 <?php endif; ?>

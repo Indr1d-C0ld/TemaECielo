@@ -201,6 +201,27 @@ prova('Un luogo sconosciuto e\' Roma; una capitale e\' se stessa', static functi
     return (Mondo::luogo('atlantide')['nome'] === 'Roma' && Mondo::luogo('tokyo')['fuso'] === 'Asia/Tokyo') ?: 'no';
 });
 
+// Un nome che non basta a se' stesso: c'e' un Castelnuovo in molte province
+// (e il primo che la ricerca trova e' Herceg Novi, in Montenegro). Il luogo
+// scelto dall'elenco viaggia per id, finche' il testo resta quello della scelta.
+$castelnuovi = \App\Luogo\Gazetteer::cerca('Castelnuovo');
+$scelto = $castelnuovi[2] ?? null;
+prova('Un luogo scelto per id resta quello, anche se il nome ne ricorda altri', static function () use ($scelto) {
+    if ($scelto === null) { return 'il gazetteer non ha tre Castelnuovo'; }
+    $l = Mondo::luogo(null, $scelto['nome'], $scelto['nome'], $scelto['id']);
+    return ($l['id'] === $scelto['id'] && $l['contesto'] === $scelto['contesto']) ?: json_encode($l);
+});
+prova('Se il testo cambia dopo la scelta, vince il testo', static function () use ($scelto) {
+    if ($scelto === null) { return 'il gazetteer non ha tre Castelnuovo'; }
+    return Mondo::luogo(null, 'Torino', $scelto['nome'], $scelto['id'])['nome'] === 'Torino' ?: 'no';
+});
+prova('Una capitale scelta vince sull\'id del luogo di prima', static function () use ($scelto) {
+    if ($scelto === null) { return 'il gazetteer non ha tre Castelnuovo'; }
+    return Mondo::luogo('tokyo', $scelto['nome'], $scelto['nome'], $scelto['id'])['chiave'] === 'tokyo' ?: 'no';
+});
+prova('Un id che non esiste ripiega sul nome', static fn () =>
+    Mondo::luogo(null, 'Milano', 'Milano', 999_999_999)['nome'] === 'Milano' ?: 'no');
+
 prova('Il giorno giuliano del 1° gennaio 2000 a mezzanotte e\' 2451544,5', static fn () =>
     abs(Mondo::jdAnno(2000) - 2451544.5) < 1e-9 ?: (string) Mondo::jdAnno(2000));
 

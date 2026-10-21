@@ -34,7 +34,7 @@ NASA. Niente è approssimato e niente è inventato.
 | **Comunità** | Guestbook con due voti distinti (gradimento e attinenza), moderazione, statistiche pubbliche aggregate. |
 | **Regia** | Pannello per corpus, pagine redazionali, impostazioni, blocchi, registro accessi geolocalizzato offline. Tutte le carte salvate consultabili, e da ognuna una scheda per l'archivio. |
 
-**490 prove di regressione**, che non confrontano i risultati con altri programmi di
+**494 prove di regressione**, che non confrontano i risultati con altri programmi di
 astrologia — potrebbero sbagliare insieme — ma con fatti verificabili: agli equinozi il Sole
 risulta a 0° entro un centesimo di grado, la Stella Polare sta a un'altezza pari alla
 latitudine, a Longyearbyen il Sole non tramonta a giugno, l'equinozio del 2026 cade alle 14:46
@@ -324,6 +324,11 @@ corso così calcolata con le effemeridi vere, passo per passo, su quattordici is
 ricorda un cookie firmato con la chiave del portale, che contiene l'impronta della domanda e non
 il testo.
 
+**Il luogo** si sceglie dall'elenco del gazetteer, come nel modulo di nascita. Un nome che non
+basta a sé stesso — c'è un Castelnuovo in molte province, e il primo che la ricerca trova è in
+Montenegro — viaggia per id fino alla carta completa dell'istante; senza JavaScript il campo resta
+un campo di testo, e il server cerca il nome da sé.
+
 **Gli argomenti che mancano.** Salute, morte ed eredità, nemici nascosti e prigionia: Lilly le
 giudicava, il portale no. Un dado che risponde «no» a «guarirò?» non è più un gioco.
 
@@ -502,7 +507,7 @@ db/semi/             il corpus interpretativo e le 273 voci dell'archivio, i fra
                      i 78 tarocchi
 deploy/              bootstrap, installazione, conf Apache
 docs/                DESIGN.md (il progetto per esteso), FONTI.md
-tests/               490 prove di regressione in 16 file
+tests/               494 prove di regressione in 16 file
 ```
 
 ---

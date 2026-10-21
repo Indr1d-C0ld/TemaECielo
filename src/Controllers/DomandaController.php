@@ -40,7 +40,7 @@ final class DomandaController
     {
         Telemetria::evento('domanda_modulo');
 
-        return $this->pagina(['domanda' => '', 'argomento' => '', 'luogo' => ''], []);
+        return $this->pagina(['domanda' => '', 'argomento' => '', 'luogo' => '', 'luogo_id' => 0, 'luogo_era' => ''], []);
     }
 
     /** POST /domanda */
@@ -50,6 +50,8 @@ final class DomandaController
             'domanda'   => trim((string) preg_replace('/\s+/u', ' ', (string) $r->post('domanda', ''))),
             'argomento' => (string) $r->post('argomento', ''),
             'luogo'     => mb_substr(trim((string) $r->post('luogo', '')), 0, 120),
+            'luogo_id'  => max(0, (int) $r->post('luogo_id', '0')),
+            'luogo_era' => mb_substr(trim((string) $r->post('luogo_era', '')), 0, 200),
         ];
 
         if (!Csrf::verifica($r->post('_csrf'))) {
@@ -66,9 +68,8 @@ final class DomandaController
         if (!Argomenti::valido($valori['argomento'])) {
             $errori['argomento'] = 'Scegli di che cosa parla la domanda: decide quale casa del cielo la rappresenta.';
         }
-        $luogo = Mondo::luogo($valori['luogo'] === '' ? 'roma' : null, $valori['luogo']);
-        if ($valori['luogo'] !== '' && $luogo['chiave'] !== '') {
-            // Mondo::luogo ripiega su una capitale quando non trova il nome: qui no.
+        $luogo = $this->luogo($valori);
+        if ($luogo === null) {
             $errori['luogo'] = 'Non trovo questo luogo: prova con il nome di un comune o di una città.';
         }
         if ($errori !== []) {
@@ -82,7 +83,7 @@ final class DomandaController
         $ripetuta = $ricordo !== null && hash_equals($ricordo['impronta'], $impronta);
         $istante  = $ripetuta ? $ricordo['istante'] : intdiv(time(), 60) * 60;
         if ($ripetuta) {
-            $luogo = $ricordo['luogo'] + ['chiave' => ''];
+            $luogo = $ricordo['luogo'] + ['chiave' => '', 'contesto' => '', 'id' => 0];
         }
 
         $jd = 2440587.5 + $istante / 86400.0;
@@ -115,7 +116,8 @@ final class DomandaController
                 'istante'   => $istante,
                 'argomento' => $valori['argomento'],
                 'luogo'     => [
-                    'nome' => (string) $luogo['nome'], 'lat' => (float) $luogo['lat'], 'lon' => (float) $luogo['lon'],
+                    'nome' => (string) $luogo['nome'], 'contesto' => (string) $luogo['contesto'], 'id' => (int) $luogo['id'],
+                    'lat' => (float) $luogo['lat'], 'lon' => (float) $luogo['lon'],
                     'alt' => (int) $luogo['alt'], 'fuso' => (string) $luogo['fuso'],
                 ],
             ]);
@@ -135,7 +137,30 @@ final class DomandaController
     }
 
     /**
-     * @param array{domanda:string,argomento:string,luogo:string} $valori
+     * Il luogo della domanda.
+     *
+     * Vuoto: Roma. Scelto dall'elenco e non piu' toccato (il testo e' ancora
+     * quello che la scelta aveva scritto, `luogo_era`): il luogo con quell'id,
+     * anche se il suo nome ne ricorda altri cento. Scritto a mano, o cambiato
+     * dopo la scelta: il primo che la ricerca trova, come fa il resto del
+     * portale senza JavaScript. Null se non si trova niente.
+     *
+     * @param array{luogo:string,luogo_id:int,luogo_era:string} $valori
+     * @return array{chiave:string,nome:string,contesto:string,id:int,lat:float,lon:float,fuso:string,alt:int}|null
+     */
+    private function luogo(array $valori): ?array
+    {
+        if ($valori['luogo'] === '') {
+            return Mondo::luogo('roma');
+        }
+        $l = Mondo::luogo(null, $valori['luogo'], $valori['luogo_era'], $valori['luogo_id']);
+
+        // Mondo::luogo ripiega su Roma quando non trova il nome: qui no.
+        return $l['chiave'] === '' ? $l : null;
+    }
+
+    /**
+     * @param array{domanda:string,argomento:string,luogo:string,luogo_id:int,luogo_era:string} $valori
      * @param array<string,string> $errori
      */
     private function pagina(array $valori, array $errori, int $stato = 200): Response
@@ -147,6 +172,7 @@ final class DomandaController
             'errori'    => $errori,
             'argomenti' => Argomenti::elenco(),
             'massimo'   => self::LUNGHEZZA_MASSIMA,
+            'luoghi'    => true,   // il layout carica il completamento dei luoghi
         ]), $stato)->conIntestazione('Cache-Control', 'private, no-store');
     }
 

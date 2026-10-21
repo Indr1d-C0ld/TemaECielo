@@ -83,7 +83,7 @@ final class MondoController
     public function anno(Request $r): Response
     {
         $anno = $this->annoChiesto($r->query('anno'));
-        $luogo = Mondo::luogo($r->query('luogo'), $r->query('altrove'), $r->query('altrove_era'));
+        $luogo = Mondo::luogo($r->query('luogo'), $r->query('altrove'), $r->query('altrove_era'), (int) $r->query('id'));
 
         try {
             $motore = new Motore();
@@ -127,7 +127,7 @@ final class MondoController
             [$da, $a] = [$a, $da];
         }
         $a = min($a, $da + self::ANNI_ECLISSI - 1);
-        $luogo = Mondo::luogo($r->query('luogo'), $r->query('altrove'), $r->query('altrove_era'));
+        $luogo = Mondo::luogo($r->query('luogo'), $r->query('altrove'), $r->query('altrove_era'), (int) $r->query('id'));
 
         // Si chiede al motore per decenni interi: le domande possibili sono
         // sessanta per luogo, e per le capitali si conservano. Per un luogo
@@ -218,7 +218,7 @@ final class MondoController
                 'messaggio' => 'Le effemeridi del portale vanno dal ' . Mondo::ANNO_MIN . ' al ' . Mondo::ANNO_MAX . '.',
             ]), 404);
         }
-        $luogo = Mondo::luogo($r->query('luogo'), $r->query('altrove'), $r->query('altrove_era'));
+        $luogo = Mondo::luogo($r->query('luogo'), $r->query('altrove'), $r->query('altrove_era'), (int) $r->query('id'));
 
         try {
             $tema = Mondo::tema($jd, $luogo);

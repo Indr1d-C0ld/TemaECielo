@@ -2,7 +2,7 @@
 /**
  * L'ora della domanda: il modulo.
  *
- * @var array{domanda:string,argomento:string,luogo:string} $valori
+ * @var array{domanda:string,argomento:string,luogo:string,luogo_id:int,luogo_era:string} $valori
  * @var array<string,string> $errori
  * @var array<string,array{casa:int,etichetta:string,quesito:string}> $argomenti
  * @var int $massimo
@@ -65,8 +65,15 @@ $err = static fn (string $k): string => isset($errori[$k])
 
     <div class="campo">
       <label for="luogo">Dove sei <span class="facoltativo">(facoltativo)</span></label>
-      <input type="text" id="luogo" name="luogo" maxlength="120" autocomplete="off"
-             placeholder="Roma, se lo lasci vuoto" value="<?= e($valori['luogo']) ?>">
+      <div class="cerca">
+        <input type="text" id="luogo" name="luogo" maxlength="120" autocomplete="off" role="combobox"
+               aria-expanded="false" aria-controls="risultati-luogo" aria-autocomplete="list"
+               placeholder="Roma, se lo lasci vuoto" value="<?= e($valori['luogo']) ?>">
+        <input type="hidden" id="luogo_era" name="luogo_era" value="<?= e($valori['luogo_era']) ?>">
+        <input type="hidden" id="luogo_id" name="luogo_id" value="<?= $valori['luogo_id'] > 0 ? (int) $valori['luogo_id'] : '' ?>">
+        <ul class="risultati" id="risultati-luogo" role="listbox" hidden></ul>
+      </div>
+      <p class="aiuto">Il cielo si erige dove sei tu. La ricerca avviene su questo server: nessun carattere esce da qui.</p>
       <?= $err('luogo') ?>
     </div>
 

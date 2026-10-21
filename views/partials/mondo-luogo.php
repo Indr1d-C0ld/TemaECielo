@@ -3,7 +3,7 @@
  * Il luogo per cui si ergono le carte mondiali: una capitale, o un luogo
  * scritto a mano. Gli altri parametri della pagina passano come campi nascosti.
  *
- * @var array{chiave:string,nome:string} $luogo
+ * @var array{chiave:string,nome:string,id?:int} $luogo
  * @var string $azione
  * @var array<string,string|int> $nascosti
  */
@@ -23,5 +23,6 @@ use App\Mondo\Mondo;
   <input type="search" name="altrove" value="<?= $luogo['chiave'] === '' ? e($luogo['nome']) : '' ?>"
          placeholder="oppure un altro luogo&hellip;" aria-label="Un altro luogo">
   <?php if ($luogo['chiave'] === ''): ?><input type="hidden" name="altrove_era" value="<?= e($luogo['nome']) ?>"><?php endif; ?>
+  <?php if ($luogo['chiave'] === '' && ($luogo['id'] ?? 0) > 0): ?><input type="hidden" name="id" value="<?= (int) $luogo['id'] ?>"><?php endif; ?>
   <button type="submit" class="bottone">Mostra</button>
 </form>

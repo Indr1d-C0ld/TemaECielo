@@ -21,6 +21,7 @@
    * @param opzioni.base      prefisso degli indirizzi del portale
    * @param opzioni.prefisso  prefisso degli id delle righe (dev'essere unico in pagina)
    * @param opzioni.onScelta  funzione chiamata col luogo scelto
+   * @param opzioni.vuoto     il messaggio quando non si trova nulla (facoltativo)
    */
   window.TEC.autocompletaLuoghi = function (opzioni) {
     var campo = opzioni.campo;
@@ -30,6 +31,7 @@
     var base     = opzioni.base || '';
     var prefisso = opzioni.prefisso || 'luogo';
     var onScelta = opzioni.onScelta || function () {};
+    var testoVuoto = opzioni.vuoto || 'Nessun luogo trovato. Prova con un nome diverso, o indica il punto sulla mappa.';
     // Il campo nascosto col nome del luogo in uso: il server lo confronta col
     // testo, e se il testo e' cambiato cerca quello invece di fidarsi delle
     // coordinate rimaste dalla scelta di prima.
@@ -79,7 +81,7 @@
       if (!risultati.length) {
         var vuoto = document.createElement('li');
         vuoto.className = 'risultato-vuoto';
-        vuoto.textContent = 'Nessun luogo trovato. Prova con un nome diverso, o indica il punto sulla mappa.';
+        vuoto.textContent = testoVuoto;
         lista.appendChild(vuoto);
         apri();
         return;

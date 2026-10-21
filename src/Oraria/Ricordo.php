@@ -36,7 +36,7 @@ final class Ricordo
     }
 
     /**
-     * @param array{impronta:string,istante:int,argomento:string,luogo:array{nome:string,lat:float,lon:float,alt:int,fuso:string}} $ricordo
+     * @param array{impronta:string,istante:int,argomento:string,luogo:array{nome:string,contesto?:string,id?:int,lat:float,lon:float,alt:int,fuso:string}} $ricordo
      */
     public static function scrivi(array $ricordo): string
     {

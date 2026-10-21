@@ -12,8 +12,12 @@ use App\Oraria\Argomenti;
 
 $locale = Mondo::locale($jd, (string) $luogo['fuso']);
 $faccia = $giudizio['faccia'];
+// La carta completa per lo stesso luogo: la capitale per chiave, gli altri per
+// id (il nome da solo puo' portare altrove: c'e' un Castelnuovo in Montenegro).
 $carta  = ['jd' => (string) $jd, 'tipo' => 'istante']
-        + (($luogo['chiave'] ?? '') !== '' ? ['luogo' => (string) $luogo['chiave']] : ['altrove' => (string) $luogo['nome']]);
+        + (($luogo['chiave'] ?? '') !== '' ? ['luogo' => (string) $luogo['chiave']]
+            : ['altrove' => (string) $luogo['nome'], 'altrove_era' => (string) $luogo['nome'], 'id' => (int) ($luogo['id'] ?? 0)]);
+$dove   = (string) $luogo['nome'] . (($luogo['contesto'] ?? '') !== '' ? ', ' . $luogo['contesto'] : '');
 ?>
 <article class="cartiglio domanda">
   <p class="occhiello"><a href="<?= e(url('/domanda')) ?>">L'ora della domanda</a>
@@ -55,7 +59,7 @@ $carta  = ['jd' => (string) $jd, 'tipo' => 'istante']
 
   <figure class="ruota-riquadro">
     <?= (new RuotaTema($tema))->disegna() ?>
-    <figcaption>Il cielo del minuto della domanda, per <?= e((string) $luogo['nome']) ?>: case di Regiomontano,
+    <figcaption>Il cielo del minuto della domanda, per <?= e($dove) ?>: case di Regiomontano,
       quelle di Lilly.</figcaption>
   </figure>
 
