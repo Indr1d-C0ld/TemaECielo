@@ -30,10 +30,11 @@ NASA. Niente è approssimato e niente è inventato.
 | **Archivio** | **273 carte** di persone celebri, eventi storici e fondazioni di Stati — 166 persone, 83 eventi, 24 nazioni e istituzioni, dal 1801 al 2022 — calcolate e documentate dalla regia: ognuna con la fonte dei dati e la **classe Rodden** dell'ora, dalla AA dell'atto di nascita alla C dell'ora convenzionale. Si aprono come ogni altra carta. Vedi [L'archivio](#larchivio). |
 | **Il mondo** | L'astrologia mondiale. Gli **ingressi** del Sole nei segni cardinali e le **lunazioni** di un anno qualunque, eretti per una capitale a scelta. Il catalogo delle **eclissi** con serie di Saros, punto di massimo, visibilità dal luogo e i gradi che cadono sulle carte dell'archivio. I **cicli dei pianeti lenti** dal 1800 al 2399, con le congiunzioni triple, le mutazioni di Giove e Saturno e l'**indice ciclico di Barbault** in un grafico affiancato agli eventi storici. Le carte di evento, di fondazione e del mondo hanno una **lettura mondiale**: il Sole è chi governa, la Luna il popolo, e i pianeti sugli angoli vengono per primi. Vedi [Il mondo](#il-mondo). |
 | **Tarocchi** | La **carta del giorno** dal mazzo Rider-Waite-Smith (1909, pubblico dominio): una al giorno, la stessa per tutta la giornata, diritta o capovolta, con il messaggio per la giornata, il significato e il legame col cielo secondo la Golden Dawn — il pianeta, il segno o il decano della carta, dove cade nel tema di chi la estrae, e dove sta oggi. Il mazzo intero si sfoglia, carta per carta. Vedi [I tarocchi](#i-tarocchi). |
+| **L'ora della domanda** | L'**astrologia oraria** di William Lilly (*Christian Astrology*, 1647): una domanda che si risponde con sì o no, il tema del minuto in cui viene posta, con le case di Regiomontano, e il giudizio — chi domanda e la cosa chiesta, la perfezione per aspetto, per traslazione o collezione di luce, per mezzo della Luna o per ricezione mutua; la proibizione, la rifrenazione, la Luna vuota di corso. La risposta compare su una delle venti facce dell'icosaedro della palla 8, con il perché. La domanda non si conserva. Vedi [L'ora della domanda](#lora-della-domanda). |
 | **Comunità** | Guestbook con due voti distinti (gradimento e attinenza), moderazione, statistiche pubbliche aggregate. |
 | **Regia** | Pannello per corpus, pagine redazionali, impostazioni, blocchi, registro accessi geolocalizzato offline. Tutte le carte salvate consultabili, e da ognuna una scheda per l'archivio. |
 
-**428 prove di regressione**, che non confrontano i risultati con altri programmi di
+**490 prove di regressione**, che non confrontano i risultati con altri programmi di
 astrologia — potrebbero sbagliare insieme — ma con fatti verificabili: agli equinozi il Sole
 risulta a 0° entro un centesimo di grado, la Stella Polare sta a un'altezza pari alla
 latitudine, a Longyearbyen il Sole non tramonta a giugno, l'equinozio del 2026 cade alle 14:46
@@ -286,6 +287,48 @@ mai consigli di salute, di denaro o legali.
 
 ---
 
+## L'ora della domanda
+
+`/domanda` è la palla 8 rifatta con la tradizione che il portale già cita. Il visitatore scrive
+una domanda che si risponde con sì o no, sceglie di che cosa parla e, se vuole, dove si trova
+(altrimenti Roma); il portale erige il cielo del **minuto** in cui la domanda arriva, con le case
+di **Regiomontano**, quelle di Lilly, e la giudica con le regole del libro II di *Christian
+Astrology* (1647), semplificate ma non inventate (`src/Oraria/Giudizio.php`).
+
+1. **Le considerazioni prima del giudizio.** Ascendente sotto i 3°: troppo presto; oltre i 27°:
+   la cosa è già decisa. La Luna nella *via combusta* e Saturno in prima o settima sono
+   avvertimenti, non impedimenti.
+2. **I significatori.** Chi domanda è il signore tradizionale dell'Ascendente, con la Luna; la
+   cosa chiesta è il signore della cuspide della casa che l'argomento chiama in causa (l'amore la
+   settima, il denaro la seconda, la carriera la decima…). Se lo stesso pianeta governa le due
+   parti, decide la Luna.
+3. **La perfezione.** I due si incontreranno prima che l'uno o l'altro cambi segno? Per aspetto
+   tolemaico, per traslazione di luce, per collezione, per mezzo della Luna, per ricezione mutua.
+   Gli impedimenti: un terzo che raggiunge prima il significatore più lento (proibizione), un
+   significatore che sta per fermarsi (rifrenazione). Senza perfezione: la Luna vuota di corso, la
+   separazione appena avvenuta, o niente.
+4. **La qualità.** La natura dell'aspetto, le ricezioni, la combustione, i malefici debilitati.
+
+L'esito sceglie una delle **venti facce** dell'icosaedro che sta dentro la palla 8 — dieci
+favorevoli, cinque incerte, cinque contrarie, come l'originale — ma la faccia la decide il cielo,
+non il caso: stesso minuto e stesso luogo, stessa risposta. L'icosaedro è un solido vero
+(`src/Grafica/Icosaedro.php`), proiettato con una faccia verso chi guarda e visto da un oblò; sotto
+ci sono il perché, la regola di Lilly applicata e la ruota del tema di quel minuto.
+
+Il moto si proietta in linea retta con le velocità del momento. Per la Luna, che decide quasi
+sempre, l'errore in due giorni è di qualche primo d'arco; le prove confrontano la Luna vuota di
+corso così calcolata con le effemeridi vere, passo per passo, su quattordici istanti.
+
+**La domanda ripetuta.** «Chi ripete la domanda tenta il cielo»: la stessa domanda entro un giorno
+— uguale a meno di maiuscole, spazi e punteggiatura — ritrova il cielo della prima volta. Lo
+ricorda un cookie firmato con la chiave del portale, che contiene l'impronta della domanda e non
+il testo.
+
+**Gli argomenti che mancano.** Salute, morte ed eredità, nemici nascosti e prigionia: Lilly le
+giudicava, il portale no. Un dado che risponde «no» a «guarirò?» non è più un gioco.
+
+---
+
 ## Licenza: AGPL-3.0, e non è un dettaglio
 
 **Attenzione: è AGPL e non GPL.** Il motore di calcolo è la Swiss Ephemeris, distribuita in
@@ -444,6 +487,8 @@ src/
   Archivio/          le schede dell'archivio pubblico
   Mondo/             astrologia mondiale: capitali, eclissi, cicli, colpi sull'archivio
   Tarocchi/          il mazzo, l'estrazione del giorno, la lettura legata al tema
+  Oraria/            la domanda oraria: argomenti e case, il giudizio di Lilly, le venti
+                     facce, il ricordo della domanda ripetuta
   Support/           telemetria, manutenzione, impostazioni, Markdown, indirizzi di rete
 views/               PHP puro, nessun templating
 assets/              css, js, sprite dei glifi (disegnati, non Unicode), Leaflet
@@ -457,7 +502,7 @@ db/semi/             il corpus interpretativo e le 273 voci dell'archivio, i fra
                      i 78 tarocchi
 deploy/              bootstrap, installazione, conf Apache
 docs/                DESIGN.md (il progetto per esteso), FONTI.md
-tests/               428 prove di regressione in 15 file
+tests/               490 prove di regressione in 16 file
 ```
 
 ---
@@ -578,8 +623,13 @@ Il portale tratta insieme **data-ora-luogo di nascita** e **indirizzi IP**. Chi 
 - **un permalink per persona**: due persone con gli stessi dati di nascita condividono il
   calcolo, ma non l'indirizzo né il nome;
 - **download** della ruota e della volta celeste come file SVG autonomi;
-- **un solo cookie oltre alla sessione**: quello dei tarocchi, un numero a caso che serve solo a
-  dare la stessa carta per tutto il giorno; l'informativa lo dice;
+- **due cookie tecnici oltre alla sessione**: quello dei tarocchi, un numero a caso che serve
+  solo a dare la stessa carta per tutto il giorno, e quello dell'ora della domanda, un giorno, con
+  l'impronta della domanda (un HMAC: il testo non si ricava), l'istante e il luogo; l'informativa
+  li dice tutti e due;
+- **la domanda oraria non si conserva**: non va nel database, nei registri o nella sessione (il
+  modulo sbagliato si ripresenta direttamente, senza il giro di redirect), e la carta di quel
+  minuto si calcola senza entrare nella cache; la telemetria tiene solo argomento ed esito;
 - **nessun dato di nascita nella telemetria**: gli eventi registrano che un calcolo, una ricerca
   di luogo o una sinastria sono avvenuti, non con quali dati; delle richieste alle API
   (`/api/fuso?data=…&ora=…`, `/api/luoghi?q=…`) il registro accessi tiene il percorso, non la
