@@ -40,7 +40,11 @@ if [[ ${#MANCANTI[@]} -gt 0 ]]; then
 fi
 
 say "1/3  Copia del codice in ${DST_DIR}"
-rsync -a --delete \
+# --chmod=g-w: il codice in esercizio non dev'essere scrivibile dal gruppo
+# www-data, cioe' da Apache. rsync -a copierebbe i permessi della copia di
+# lavoro (spesso 664, con umask 002); storage/ riprende la scrittura di gruppo
+# qui sotto, ed e' l'unica cartella che deve averla.
+rsync -a --delete --chmod=g-w \
   --exclude '.git/' --exclude 'fonti/' --exclude 'docs/' \
   --exclude 'storage/cache/' --exclude 'storage/log/' \
   --exclude 'config/config.php' \

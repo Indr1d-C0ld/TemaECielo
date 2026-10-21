@@ -18,6 +18,7 @@ $voci = [
     ['/archivio',    'Archivio',     'archivio',    false],
     ['/mondo',       'Mondo',        'mondo',       false],
     ['/tarocchi',    'Tarocchi',     'tarocchi',    false],
+    ['/domanda',     'La domanda',   'domanda',     false],
     ['/statistiche', 'Statistiche',  'statistiche', false],
     ['/guestbook',   'Guestbook',    'guestbook',   false],
 ];

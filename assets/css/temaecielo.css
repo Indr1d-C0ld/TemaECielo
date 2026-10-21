@@ -1198,3 +1198,40 @@ details.ciclo summary h2 { display: inline; font-size: 1.15rem; }
   .tarocco-rito, .tarocco-estratto { grid-template-columns: 1fr; }
   .tarocco-rito svg, .tarocco-figura { max-width: 15rem; margin: 0 auto; }
 }
+
+/* ── L'ora della domanda ───────────────────────────────────────────────────
+   La sfera: l'icosaedro affiora dal buio del liquido, poi compare la scritta.
+   Senza movimento (prefers-reduced-motion) e' semplicemente li', ferma. */
+.sfera { max-width: 22rem; margin: 1.4rem auto .4rem; }
+.sfera svg { display: block; width: 100%; height: auto;
+             filter: drop-shadow(0 0 28px rgba(201, 162, 39, .16)); }
+.sfera .ico-dado { transform-box: view-box; transform-origin: 50% 50%;
+                   animation: ico-affiora 2.6s cubic-bezier(.2, .7, .2, 1) .3s both; }
+.sfera .ico-scritta { animation: ico-scritta 1.4s ease-out 2s both; }
+.sfera-chiusa .ico-dado { animation: ico-ondeggia 9s ease-in-out infinite alternate; }
+.sfera-chiusa .ico-scritta { animation: none; }
+@keyframes ico-affiora {
+  from { opacity: 0; transform: scale(.78) rotate(-16deg); }
+  60%  { opacity: .85; }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ico-scritta { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ico-ondeggia {
+  from { transform: rotate(-3deg) scale(.98); }
+  to   { transform: rotate(3deg) scale(1); }
+}
+.domanda-rito { display: grid; grid-template-columns: minmax(0, 13rem) 1fr; gap: 2rem; align-items: center; margin: 1.6rem 0; }
+.domanda-rito .sfera { margin: 0; }
+.modulo-domanda .bottone { align-self: flex-start; margin-top: .6rem; }
+.domanda .responso { text-align: center; margin: .6rem 0 .2rem; }
+.sfera-forse + .responso { color: var(--testo); }
+.sfera-no + .responso { color: var(--tensione); }
+.domanda-posta { text-align: center; font-style: italic; margin: 0 auto; max-width: 36rem; }
+.domanda-avvertenze { padding-left: 1.2rem; }
+.domanda-avvertenze li { margin-bottom: .4rem; }
+.domanda-seguito { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
+
+@media (max-width: 620px) {
+  .domanda-rito { grid-template-columns: 1fr; }
+  .domanda-rito .sfera { max-width: 13rem; margin: 0 auto; }
+}

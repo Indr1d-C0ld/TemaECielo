@@ -25,11 +25,13 @@ use App\Astro\Corpi;
 use App\Astro\Motore;
 use App\Core\Config;
 use App\Core\Database;
+use App\Grafica\Icosaedro;
 use App\Luogo\Tempo;
 use App\Mondo\Mondo;
 use App\Oraria\Argomenti;
 use App\Oraria\Facce;
 use App\Oraria\Giudizio;
+use App\Oraria\Ricordo;
 
 $GLOBALS['__project_root'] = dirname(__DIR__);
 Config::load(dirname(__DIR__));
@@ -218,6 +220,56 @@ prova('le frasi del perché sono compiute (niente segnaposto, niente doppi spazi
         }
     }
     return true;
+});
+
+echo "\n\033[1;36m══ L'icosaedro ══\033[0m\n";
+
+prova('ogni risposta sta nella faccia: al massimo 4 righe di 15 caratteri', function (): bool|string {
+    foreach (Facce::elenco() as $f) {
+        $righe = Icosaedro::righe($f['testo']);
+        if (count($righe) > Icosaedro::RIGHE_MASSIME || max(array_map('mb_strlen', $righe)) > Icosaedro::RIGA_MASSIMA) {
+            return $f['testo'] . ' → ' . implode(' | ', $righe);
+        }
+    }
+    return true;
+});
+prova('il disegno è XML valido, con dieci facce visibili e la risposta scritta', function (): bool|string {
+    $svg = (new Icosaedro('Sì, e con buona volontà da entrambe le parti', 5))->disegna();
+    $x = @simplexml_load_string($svg);
+    if ($x === false) {
+        return 'XML non valido';
+    }
+    $x->registerXPathNamespace('s', 'http://www.w3.org/2000/svg');
+    $facce = count($x->xpath('//s:polygon'));
+    return $facce === 10 && str_contains($svg, '>entrambe le<') ? true : "facce: {$facce}";
+});
+prova('niente attributi style (la CSP non li ammette) e il testo è scappato', function (): bool|string {
+    $svg = (new Icosaedro('<script>&"', 1))->disegna();
+    return !str_contains($svg, 'style=') && !str_contains($svg, '<script>') ? true : 'trovato style= o testo non scappato';
+});
+
+echo "\n\033[1;36m══ Il ricordo della domanda ══\033[0m\n";
+
+$ricordo = ['impronta' => Ricordo::impronta('Tornerà?', 'amore'), 'istante' => 1_792_600_000, 'argomento' => 'amore',
+            'luogo' => ['nome' => 'Roma', 'lat' => 41.9, 'lon' => 12.5, 'alt' => 20, 'fuso' => 'Europe/Rome']];
+prova('un ricordo integro si rilegge uguale', fn () => Ricordo::leggi(Ricordo::scrivi($ricordo), 1_792_600_000 + 3600) === $ricordo);
+prova('dopo un giorno non vale più', fn () => Ricordo::leggi(Ricordo::scrivi($ricordo), 1_792_600_000 + Ricordo::DURATA) === null);
+prova('un ricordo ritoccato non vale', function () use ($ricordo): bool {
+    $c = Ricordo::scrivi($ricordo);
+    [$corpo, $firma] = explode('.', $c);
+    $altro = Ricordo::scrivi(['istante' => 1_792_000_000] + $ricordo);
+    return Ricordo::leggi(explode('.', $altro)[0] . '.' . $firma, 1_792_600_000) === null
+        && Ricordo::leggi($corpo . '.' . strrev($firma), 1_792_600_000) === null
+        && Ricordo::leggi('spazzatura', 1_792_600_000) === null;
+});
+prova('la stessa domanda con maiuscole, spazi e punteggiatura diversi ha la stessa impronta',
+    fn () => Ricordo::impronta('Tornerà da me?', 'amore') === Ricordo::impronta('  tornerà  DA me ', 'amore'));
+prova('ma non con un altro argomento', fn () => Ricordo::impronta('Tornerà?', 'amore') !== Ricordo::impronta('Tornerà?', 'casa'));
+prova('nel cookie non c\'è il testo della domanda', function (): bool {
+    $c = Ricordo::scrivi(['impronta' => Ricordo::impronta('Vincerò la causa?', 'viaggi'), 'istante' => 1, 'argomento' => 'viaggi',
+                          'luogo' => ['nome' => 'Roma', 'lat' => 0.0, 'lon' => 0.0, 'alt' => 0, 'fuso' => 'UTC']]);
+    $chiaro = (string) base64_decode(strtr(explode('.', $c)[0], '-_', '+/'));
+    return !str_contains(mb_strtolower($chiaro), 'vincer') && !str_contains($chiaro, 'causa');
 });
 
 // --------------------------------------------------------------------------

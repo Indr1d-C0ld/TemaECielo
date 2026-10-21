@@ -22,6 +22,7 @@ use App\Admin\ArchivioController as AdminArchivio;
 use App\Controllers\ArchivioController;
 use App\Controllers\MondoController;
 use App\Controllers\TarocchiController;
+use App\Controllers\DomandaController;
 use App\Admin\CorpusController;
 use App\Admin\GuestbookController as AdminGuestbook;
 use App\Admin\PannelloController;
@@ -72,6 +73,10 @@ $router->get('/mondo/carta',    [MondoController::class, 'carta']);
 $router->get('/tarocchi',          [TarocchiController::class, 'giorno']);
 $router->get('/tarocchi/mazzo',    [TarocchiController::class, 'mazzo']);
 $router->get('/tarocchi/{chiave}', [TarocchiController::class, 'carta']);
+
+// L'ora della domanda: l'astrologia oraria, una domanda alla volta.
+$router->get('/domanda',  [DomandaController::class, 'modulo']);
+$router->post('/domanda', [DomandaController::class, 'giudica']);
 
 // --- Accesso ----------------------------------------------------------------
 $router->get('/accesso',  [AccessoController::class, 'modulo']);
