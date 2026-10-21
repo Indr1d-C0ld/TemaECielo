@@ -72,15 +72,21 @@ final class Motore
     /**
      * Carta natale completa, dalla cache se c'e'.
      *
+     * Con `$conserva` falso la carta si calcola e basta: niente lettura dalla
+     * cache (che contando le richieste scriverebbe comunque), niente riga
+     * nuova. E' il caso delle carte che valgono un minuto solo, come quella di
+     * una domanda oraria: tenerle sarebbe una riga di trentun kilobyte per
+     * ogni domanda, e nessuno le richiederebbe mai due volte.
+     *
      * @param array<string,mixed> $dati
      * @return array<string,mixed>
      */
-    public function tema(array $dati, bool $aspettiMinori = false): array
+    public function tema(array $dati, bool $aspettiMinori = false, bool $conserva = true): array
     {
         $domanda = ['operazione' => 'tema'] + $dati;
         $impronta = self::impronta($domanda + ['minori' => $aspettiMinori, 'v' => self::VERSIONE]);
 
-        $inCache = $this->daCache($impronta);
+        $inCache = $conserva ? $this->daCache($impronta) : null;
         if ($inCache !== null) {
             $inCache['meta']['da_cache'] = true;
 
@@ -92,7 +98,9 @@ final class Motore
         $tema['meta']['impronta'] = $impronta;
         $tema['meta']['da_cache'] = false;
 
-        $this->inCache($impronta, $tema);
+        if ($conserva) {
+            $this->inCache($impronta, $tema);
+        }
 
         return $tema;
     }
