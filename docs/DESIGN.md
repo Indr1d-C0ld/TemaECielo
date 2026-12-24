@@ -1216,3 +1216,34 @@ Wikimedia Commons (licenza «Public domain») e scaricata verificandone l'impron
 Le prove che vegliano sugli accenti hanno imparato che «po'», «di'», «va'», «fa'», «sta'» e «da'» si
 scrivono con l'apostrofo. Il resto no.
 
+---
+
+## 25. Poscritto alla quarta revisione
+
+Questa volta si è guardato il portale in esercizio, pagina per pagina, prima del codice. Le lezioni:
+
+### 25.1 Un freno sul motore non è un freno sul disco
+
+Il freno contava i processi di calcolo. Una carta già in cache non ne lancia nessuno, e quindi non
+lo incontrava: ma ogni invio del modulo scriveva comunque un permalink nuovo, una trentina di
+kilobyte che per scelta non si cancellano mai. Ciò che va limitato è ciò che costa, e qui a costare
+era il salvataggio. `Freno` ora conta anche su finestre fino a un'ora.
+
+### 25.2 Lo stesso nome per due cose
+
+«Ultimo quarto» per chi guarda il cielo è un istante; per Rudhyar è un arco di 45° che comincia lì.
+Il portale usava il nome astronomico per scegliere i testi di Rudhyar, e per metà delle elongazioni
+leggeva la fase accanto. Ora il nome del cielo resta nei dati, e la lettura moderna calcola il suo.
+La fase si ricava dall'elongazione salvata: anche le carte vecchie si leggono giuste.
+
+### 25.3 Le parole salvate invecchiano
+
+Le etichette viaggiano dentro l'esito della carta, e i permalink non si ricalcolano: correggere
+«Triplicita'» nel codice non aveva corretto le carte già salvate. Le parole si riallineano con una
+migrazione (la 012), non ricalcolando: i numeri erano giusti, e un ricalcolo cambia i gettoni.
+
+### 25.4 Ciò che si calcola si mostra
+
+Paralleli e antiscia si calcolavano dal primo giorno, il README li annunciava, e nessuna pagina li
+mostrava. Al contrario la soglia prometteva gli aspetti minori, che le pagine non mostrano, e
+novemila stelle, che sono quelle del catalogo e non quelle disegnate.

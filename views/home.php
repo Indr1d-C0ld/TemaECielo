@@ -22,6 +22,7 @@ $fasi = [
     ['F13', 'Confronti',        'fatta',    'La sinastria anche con le carte dell\'archivio.'],
     ['F14', 'Il ritratto',      'fatta',    'La carta raccontata per intero, come da un astrologo.'],
     ['F15', 'I tarocchi',       'fatta',    'La carta del giorno dal mazzo Rider-Waite-Smith.'],
+    ['F16', 'L\'ora della domanda', 'fatta', 'Il giudizio orario secondo William Lilly.'],
 ];
 ?>
 <section class="soglia">
@@ -55,14 +56,14 @@ $fasi = [
   <article class="riquadro">
     <h2>La carta</h2>
     <p>Dieci pianeti più Chirone, Lilith, i Nodi, il Vertex, la Parte di Fortuna e i quattro
-       asteroidi maggiori. Undici sistemi di case. Aspetti maggiori e minori, applicativi o
-       separativi. Dignità essenziali e accidentali col punteggio.</p>
+       asteroidi maggiori. Undici sistemi di case. I cinque aspetti maggiori, applicativi o
+       separativi, i paralleli e gli antiscia. Dignità essenziali e accidentali col punteggio.</p>
   </article>
   <article class="riquadro">
     <h2>Il cielo</h2>
-    <p>Non lo zodiaco: il cielo vero. Novemila stelle fino alla sesta magnitudine,
-       costellazioni, eclittica, pianeti, la Luna nella fase reale, e il colore del cielo
-       secondo l'altezza del Sole sotto l'orizzonte.</p>
+    <p>Non lo zodiaco: il cielo vero. Più di tremila stelle, quelle che si vedono a occhio
+       nudo da un posto buio, costellazioni, eclittica, pianeti, la Luna nella fase reale, e il
+       colore del cielo secondo l'altezza del Sole sotto l'orizzonte.</p>
   </article>
   <article class="riquadro">
     <h2>Senza conto</h2>

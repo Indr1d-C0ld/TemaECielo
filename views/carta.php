@@ -77,7 +77,7 @@ $occhiello = match ($scheda['tipo'] ?? '') {
       <?php endif; ?>
     </dd></div>
     <div><dt>Luogo</dt><dd><?= e($soggetto['luogo_nome']) ?></dd></div>
-    <div><dt>Coordinate</dt><dd class="num"><?= e(number_format((float) $soggetto['lat'], 4, ',', '')) ?>&deg;
+    <div><dt>Coordinate</dt><dd class="num"><?= e(number_format(abs((float) $soggetto['lat']), 4, ',', '')) ?>&deg;
       <?= (float) $soggetto['lat'] >= 0 ? 'N' : 'S' ?>
       <?= e(number_format(abs((float) $soggetto['lon']), 4, ',', '')) ?>&deg;
       <?= (float) $soggetto['lon'] >= 0 ? 'E' : 'O' ?></dd></div>
@@ -378,6 +378,48 @@ $occhiello = match ($scheda['tipo'] ?? '') {
       </tbody>
     </table>
   </div>
+
+  <?php
+    $specchi = [
+        'Paralleli' => (array) ($tema['aspetti']['declinazioni'] ?? []),
+        'Antiscia'  => (array) ($tema['aspetti']['antiscia'] ?? []),
+    ];
+  ?>
+  <?php if (array_filter($specchi) !== []): ?>
+    <h2>Paralleli e antiscia</h2>
+    <p class="condotto">
+      Legami che la longitudine da sola non mostra, entro un grado. Due corpi sono
+      <strong>paralleli</strong> alla stessa declinazione, contro-paralleli a declinazioni opposte;
+      sono in <strong>antiscia</strong> a gradi specchiati sull'asse dei solstizi, in contrantiscia
+      su quello degli equinozi.
+    </p>
+    <div class="due">
+      <?php foreach ($specchi as $titolo => $righe): ?>
+        <div>
+          <h3><?= e($titolo) ?> <span class="conteggio"><?= e((string) count($righe)) ?></span></h3>
+          <?php if ($righe === []): ?>
+            <p class="tenue">Nessuno entro un grado.</p>
+          <?php else: ?>
+            <div class="tabella-scorre">
+              <table class="griglia fitta">
+                <thead><tr><th></th><th>Legame</th><th></th><th class="destra">Orbe</th></tr></thead>
+                <tbody>
+                <?php foreach ($righe as $l): ?>
+                  <tr data-corpi="<?= e($l['a'] . ' ' . $l['b']) ?>">
+                    <td><?= e((string) $l['nome_a']) ?></td>
+                    <td class="tenue"><?= e((string) $l['tipo_nome']) ?></td>
+                    <td><?= e((string) $l['nome_b']) ?></td>
+                    <td class="num destra"><?= e(number_format((float) $l['orbe'], 2, ',', '')) ?>&deg;</td>
+                  </tr>
+                <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
+          <?php endif; ?>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
 
   <div class="due">
     <div>

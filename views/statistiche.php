@@ -56,8 +56,8 @@ $nomiMesi = ['', 'gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 
 
   <p class="aiuto">
     <strong>Attenzione a leggere il grafico degli ascendenti.</strong> La sua distribuzione non
-    &egrave; uniforme nemmeno in teoria: alle nostre latitudini certi segni sorgono in
-    un&rsquo;ora e mezza e altri in venti minuti. Se qui compaiono pi&ugrave; Bilance che
+    &egrave; uniforme nemmeno in teoria: alla latitudine di Roma l&rsquo;Ariete sorge in un&rsquo;ora e
+    dieci, la Bilancia in pi&ugrave; di due ore e mezza. Se qui compaiono pi&ugrave; Bilance che
     Arieti, il dato non dice niente sulle persone &mdash; dice qualcosa sulla geometria della
     sfera celeste. Sole e Luna, invece, sono distribuiti quasi uniformemente per davvero.
   </p>

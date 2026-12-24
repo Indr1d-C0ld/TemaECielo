@@ -20,9 +20,9 @@ use App\Support\Impostazioni;
  * e che altrove non si trovano.
  *
  * Una nota metodologica che vale la pena fare in pagina e non solo qui: la
- * distribuzione degli ASCENDENTI non e' uniforme nemmeno in teoria. Alle
- * nostre latitudini certi segni sorgono in un'ora e mezza e altri in venti
- * minuti, e un campione che mostra piu' Bilance che Arieti non sta dicendo
+ * distribuzione degli ASCENDENTI non e' uniforme nemmeno in teoria. Alla
+ * latitudine di Roma l'Ariete sorge in un'ora e dieci e la Bilancia in piu' di
+ * due ore e mezza, e un campione che mostra piu' Bilance che Arieti non sta dicendo
  * niente sulle persone: sta dicendo qualcosa sulla geometria della sfera.
  */
 final class StatisticheController

@@ -60,11 +60,13 @@ final class Derivate
         $a = (float) ($natale['corpi']['sole']['lon'] ?? 0.0);
         $b = (float) ($progresso['corpi']['sole']['lon'] ?? 0.0);
 
-        // Ridotto a [-180, 180): l'arco di una vita umana sta sotto i cento
-        // gradi, e prenderlo modulo 360 lo farebbe diventare negativo a caso.
-        $arco = Corpi::norma($b - $a);
+        // L'arco VERO, come per gli altri corpi. Ridotto a [-180, 180) andava bene
+        // per una vita umana, che sta sotto i cento gradi; ma nell'archivio c'e'
+        // chi e' nato da piu' di centottant'anni, e per Victor Hugo la pagina
+        // diceva -142,74 gradi accanto ai 217,3 del Sole progredito.
+        $giorni = (float) ($progresso['tempo']['jd_ut'] ?? 0.0) - (float) ($natale['tempo']['jd_ut'] ?? 0.0);
 
-        return $arco > 180.0 ? $arco - 360.0 : $arco;
+        return self::arcoVero('sole', $a, $b, $giorni);
     }
 
     /**

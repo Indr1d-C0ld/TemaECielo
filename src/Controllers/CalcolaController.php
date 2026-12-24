@@ -26,6 +26,17 @@ use App\Support\Telemetria;
  */
 final class CalcolaController
 {
+    /**
+     * Quante carte puo' salvare un cliente in un'ora.
+     *
+     * Il freno del motore conta i processi, e una carta gia' in cache non ne
+     * lancia nessuno: ripetendo gli stessi dati di nascita si scriveva ogni
+     * volta un permalink nuovo — una trentina di kilobyte che non si cancellano
+     * mai — senza incontrare alcun limite. Quaranta bastano a una classe o a uno
+     * studio dietro lo stesso indirizzo.
+     */
+    private const CARTE_ALL_ORA = 40;
+
     /** GET /calcola */
     public function modulo(Request $r): Response
     {
@@ -101,6 +112,19 @@ final class CalcolaController
             $scelta     = $tempo['alternative'][(int) $dati['ambigua']];
             $componenti = $scelta['componenti_ut'];
             $offset     = $scelta['offset_secondi'];
+        }
+
+        // --- quante carte da questo indirizzo --------------------------------
+        // Prima del calcolo, cosi' chi e' oltre il tetto non lancia nemmeno il
+        // motore. La regia, che riempie l'archivio, non ha tetto.
+        if (!\App\Auth\Auth::amministratore()
+            && !\App\Support\Freno::consenti('carte', self::CARTE_ALL_ORA, null, 60)) {
+            Telemetria::evento('freno', 'carte');
+            Session::set('__modulo', $dati);
+            Session::set('__errori', ['motore' => 'Da questo indirizzo sono già state salvate molte carte '
+                . 'nell\'ultima ora. I dati restano nel modulo: riprova più tardi.']);
+
+            return Response::redirect(url('/calcola'));
         }
 
         // --- il calcolo ------------------------------------------------------

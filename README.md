@@ -19,11 +19,11 @@ NASA. Niente è approssimato e niente è inventato.
 
 | | |
 |---|---|
-| **Tema natale** | 10 pianeti più Chirone, Lilith, Nodi, Vertex, Parte di Fortuna e i quattro asteroidi maggiori. Undici sistemi di case. I cinque aspetti maggiori, con applicativo/separativo (il motore sa calcolare anche i minori, ma le pagine non li mostrano). Dignità essenziali e accidentali col punteggio di Lilly. Paralleli di declinazione, antiscia, configurazioni. |
+| **Tema natale** | 10 pianeti più Chirone, Lilith, Nodi, Vertex, Parte di Fortuna e i quattro asteroidi maggiori. Undici sistemi di case. I cinque aspetti maggiori, con applicativo/separativo (il motore sa calcolare anche i minori, ma le pagine non li mostrano). Dignità essenziali e accidentali col punteggio di Lilly. Paralleli e contro-paralleli di declinazione, antiscia e contrantiscia, in una tabella propria. Configurazioni. |
 | **La ruota** | SVG generato dal server: funziona senza JavaScript, si stampa nitida, si scarica come file unico. Anti-collisione dei glifi con linea guida al grado vero. |
 | **La volta celeste** | Il cielo *vero* di quell'istante: le 3.229 stelle fino alla magnitudine 5,6 — tutte quelle che un occhio vede sotto un buon cielo — scelte fra le 8.872 del catalogo e disegnate se stanno sopra l'orizzonte, 88 costellazioni, eclittica, pianeti, la Luna nella fase e nell'inclinazione giuste, e il colore del cielo che segue l'altezza del Sole. |
 | **Il cielo, da dove e quando vuoi** | La volta si ingrandisce fino a dodici volte e si sposta — rotella, trascinamento, pizzico, tastiera — agendo sul `viewBox` dell'SVG: nessuna richiesta al server, e ingrandire mostra davvero più dettaglio invece di sgranare. Luogo a scelta fra 287.039, dalla ricerca per nome o dalla mappa; data e ora dal 1800 al 2399, con salti di dieci minuti, un'ora, un giorno. Ogni cielo ha un indirizzo proprio, che si salva e si manda. |
-| **La lettura** | Due registri affiancati — tradizionale (dignità, signorie, Lilly) e moderno (archetipi, Rudhyar) — montati per rilevanza, non concatenati. |
+| **La lettura** | Due registri affiancati — tradizionale (dignità, signorie, Lilly) e moderno (archetipi, Rudhyar) — montati per rilevanza, non concatenati. La fase lunare di nascita segue in moderno le otto fasi di Rudhyar, di 45° l'una; in tradizionale, e nei dati del cielo, resta quella che si vedeva. |
 | **Il ritratto** | La carta raccontata per intero, «come la scriverebbe un astrologo»: il temperamento classico, il nucleo Sole-Luna-Ascendente, il pianeta che dà il tono, la forma del cielo, il modo di amare e di agire, la direzione. Ogni paragrafo porta i fatti della carta da cui viene. Vedi [Il ritratto](#il-ritratto). |
 | **Sinastria** | Con una persona nuova o con **una qualunque delle carte dell'archivio** — persone, eventi, fondazioni. Rapida segno-contro-segno, o completa carta-contro-carta: aspetti incrociati, sovrapposizione delle case, composita di punti medi, **carta di Davison** — il cielo vero dell'istante a metà fra le due nascite, visto dal punto a metà fra i due luoghi — e quattro punteggi per area. |
 | **Carte del tempo** | Transiti su data scelta, rivoluzione solare, progressioni secondarie, direzioni di arco solare, profezioni annuali. |
@@ -34,7 +34,7 @@ NASA. Niente è approssimato e niente è inventato.
 | **Comunità** | Guestbook con due voti distinti (gradimento e attinenza), moderazione, statistiche pubbliche aggregate. |
 | **Regia** | Pannello per corpus, pagine redazionali, impostazioni, blocchi, registro accessi geolocalizzato offline. Tutte le carte salvate consultabili, e da ognuna una scheda per l'archivio. |
 
-**494 prove di regressione**, che non confrontano i risultati con altri programmi di
+**506 prove di regressione**, che non confrontano i risultati con altri programmi di
 astrologia — potrebbero sbagliare insieme — ma con fatti verificabili: agli equinozi il Sole
 risulta a 0° entro un centesimo di grado, la Stella Polare sta a un'altezza pari alla
 latitudine, a Longyearbyen il Sole non tramonta a giugno, l'equinozio del 2026 cade alle 14:46
@@ -507,7 +507,7 @@ db/semi/             il corpus interpretativo e le 273 voci dell'archivio, i fra
                      i 78 tarocchi
 deploy/              bootstrap, installazione, conf Apache
 docs/                DESIGN.md (il progetto per esteso), FONTI.md
-tests/               494 prove di regressione in 16 file
+tests/               506 prove di regressione in 17 file
 ```
 
 ---
@@ -673,9 +673,10 @@ richiede si cancella dopo trenta giorni.
   per indirizzo (per IPv6, per rete /64). Il tentativo si conta *prima* di verificarlo, il nome
   utente deve coincidere byte per byte (non solo per la collation del database), e un nome che
   non esiste costa esattamente quanto uno che esiste: il cronometro non dice quali nomi sono validi.
-- **Freni per indirizzo** sul motore di calcolo (40 processi al minuto) e sull'API dei luoghi
-  (120 richieste al minuto), contati nel database e non nella sessione — che il cliente può
-  semplicemente non mandare.
+- **Freni per indirizzo** sul motore di calcolo (40 processi al minuto), sulle carte salvate
+  (40 all'ora: un permalink non si cancella da solo, e una carta già in cache non passa dal freno
+  del motore) e sull'API dei luoghi (120 richieste al minuto), contati nel database e non nella
+  sessione — che il cliente può semplicemente non mandare.
 - Le risposte che una cache condivisa può conservare **non portano il cookie di sessione**, e gli
   SVG serviti da soli ricevono una CSP da immagine, senza script.
 - **CSRF** su ogni modulo, **prepared statement** su ogni query.

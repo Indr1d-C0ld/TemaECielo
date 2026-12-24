@@ -46,6 +46,12 @@ final class Montatore
         'forma'     => 6,
     ];
 
+    /** Le otto fasi di nascita di Rudhyar, 45 gradi l'una a partire dal novilunio. */
+    private const FASI_RUDHYAR = [
+        'Luna nuova', 'Falce crescente', 'Primo quarto', 'Gibbosa crescente',
+        'Luna piena', 'Gibbosa calante', 'Ultimo quarto', 'Falce calante',
+    ];
+
     public function __construct(private Corpus $corpus)
     {
     }
@@ -352,15 +358,53 @@ final class Montatore
             }
         }
 
-        $fase = $tema['fenomeni']['luna']['fase_nome'] ?? null;
-        if (is_string($fase)) {
+        [$fase, $perche] = $this->faseDiNascita($tema);
+        if ($fase !== null) {
             $v = $this->corpus->scritta('fase_luna', $fase, ['luna']);
             if ($v !== null) {
-                $voci[] = $v->con($v->rilevanza * 1.1);
+                $voci[] = $v->con($v->rilevanza * 1.1, $perche);
             }
         }
 
         return $voci;
+    }
+
+    /**
+     * La fase lunare che si legge, e perche'.
+     *
+     * Non e' sempre quella che si vede in cielo. Per l'astronomo «ultimo quarto»
+     * e' un istante, e qui il nome vale per una ventina di gradi intorno; per
+     * Dane Rudhyar (*The Lunation Cycle*) le fasi di nascita sono otto archi
+     * UGUALI di 45 gradi che cominciano a ogni istante: l'ultimo quarto va da 270
+     * a 315. I testi moderni — la crisi d'azione, la crisi di coscienza, il
+     * congedo — sono i suoi, e presi col nome astronomico finivano sulla fase
+     * sbagliata per meta' delle elongazioni.
+     *
+     * Quelli tradizionali parlano invece di cio' che si vedeva («invisibile in
+     * cielo», «piena di luce»): per loro resta il nome astronomico.
+     *
+     * @param array<string,mixed> $tema
+     * @return array{0:?string,1:string}
+     */
+    private function faseDiNascita(array $tema): array
+    {
+        $luna = $tema['fenomeni']['luna'] ?? [];
+
+        if ($this->corpus->registro() !== 'moderno') {
+            return [is_string($luna['fase_nome'] ?? null) ? $luna['fase_nome'] : null, ''];
+        }
+        if (!is_numeric($luna['elongazione'] ?? null)) {
+            return [null, ''];
+        }
+
+        $elongazione = Corpi::norma((float) $luna['elongazione']);
+
+        // La pagina riporta anche la fase astronomica: dire i gradi spiega perche'
+        // i due nomi possono non coincidere.
+        return [
+            self::FASI_RUDHYAR[(int) floor($elongazione / 45.0)],
+            sprintf('Luna a %d° dal Sole, fasi di Rudhyar', (int) floor($elongazione)),
+        ];
     }
 
     // ── regole di servizio ──────────────────────────────────────────────────

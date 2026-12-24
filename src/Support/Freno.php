@@ -7,7 +7,8 @@ namespace App\Support;
 use App\Core\Database;
 
 /**
- * Quante volte un cliente puo' fare una cosa costosa in un minuto.
+ * Quante volte un cliente puo' fare una cosa costosa in un certo tempo: un
+ * minuto se non si dice altro, fino a un'ora.
  *
  * Il conteggio e' per indirizzo, non per sessione: una sessione la sceglie il
  * cliente — basta non mandare il cookie per averne una nuova — un indirizzo
@@ -25,10 +26,14 @@ use App\Core\Database;
  */
 final class Freno
 {
+    /** La finestra piu' lunga ammessa, in minuti: la pulizia non tocca righe piu' giovani. */
+    private const FINESTRA_MASSIMA = 60;
+
     /**
+     * @param int $minuti quanto dura la finestra in cui si conta, da 1 a 60
      * @return bool vero se si puo' procedere
      */
-    public static function consenti(string $ambito, int $massimo, ?string $ip = null): bool
+    public static function consenti(string $ambito, int $massimo, ?string $ip = null, int $minuti = 1): bool
     {
         if (PHP_SAPI === 'cli' && $ip === null) {
             return true;
@@ -40,7 +45,10 @@ final class Freno
         }
 
         $chiave   = substr($ambito, 0, 30) . ':' . Rete::chiaveCliente($ip);
-        $finestra = intdiv(time(), 60);
+        // La finestra si scrive sempre in minuti, col suo inizio: cosi' le righe di
+        // finestre diverse stanno sulla stessa scala e la pulizia le confronta.
+        $adesso   = intdiv(time(), 60);
+        $finestra = $adesso - $adesso % max(1, min(self::FINESTRA_MASSIMA, $minuti));
 
         try {
             // L'incremento e' atomico; il valore si rilegge subito dopo.
@@ -64,7 +72,7 @@ final class Freno
             );
 
             if (random_int(1, 200) === 1) {
-                Database::esegui('DELETE FROM freni WHERE finestra < ?', [$finestra - 5]);
+                Database::esegui('DELETE FROM freni WHERE finestra < ?', [$adesso - self::FINESTRA_MASSIMA - 5]);
             }
         } catch (\Throwable $e) {
             registro('freno: ' . $e->getMessage(), 'warn');
