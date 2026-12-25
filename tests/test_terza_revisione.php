@@ -118,8 +118,18 @@ prova('Gli eventi di telemetria non portano dati di nascita', static function ()
 });
 
 prova('Le richieste alle API non lasciano la domanda nel registro accessi', static function () {
-    $t = (string) file_get_contents(dirname(__DIR__) . '/src/Support/Telemetria.php');
-    return str_contains($t, "str_contains(\$richiesta->percorso(), '/api/') ? ''") ?: 'filtro assente';
+    $prima = $_SERVER;
+    $_SERVER = ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/api/fuso?data=1980-05-04', 'QUERY_STRING' => 'data=1980-05-04',
+                'REMOTE_ADDR' => '192.0.2.78'] + $prima;
+    Database::esegui('START TRANSACTION');
+    try {
+        \App\Support\Telemetria::registra(new \App\Core\Request(''), Response::testo('x'), microtime(true));
+        $r = Database::riga("SELECT percorso, parametri FROM accessi WHERE ip = '192.0.2.78' ORDER BY id DESC LIMIT 1");
+    } finally {
+        Database::esegui('ROLLBACK');
+        $_SERVER = $prima;
+    }
+    return ($r !== null && $r['percorso'] === '/api/fuso' && $r['parametri'] === '') ?: (string) json_encode($r);
 });
 
 echo "\n== Pagine ==\n";

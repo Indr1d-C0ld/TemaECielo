@@ -30,6 +30,18 @@
   --armonico: #3f8f7a;
   --tensione: #b4432f;
 
+  /* Gli stessi colori quando fanno da INCHIOSTRO. Quelli qui sopra tingono
+     linee, barre e bordi, dove basta un rapporto di 3 a 1; una scritta piccola
+     ne chiede 4,5, e il rosso della tensione sul fondo notte si fermava a 3,4.
+     Regola: `color` e il testo degli SVG usano i nomi in -testo. La prova
+     test_contrasto.php rifa' i conti a ogni modifica. */
+  --armonico-testo:  #4fa58d;
+  --tensione-testo:  #e0705a;
+  --el-fuoco-testo:  #d97645;
+  --el-terra-testo:  #8aa160;
+  --el-aria-testo:   #c9a227;
+  --el-acqua-testo:  #5f95c2;
+
   --ombra: 0 18px 40px -24px #000;
 }
 
@@ -37,10 +49,10 @@
   --notte:      #efe6d2;
   --pannello:   #f6efe0;
   --pannello-2: #ece1c9;
-  --oro:        #9c7c26;
-  --oro-chiaro: #6f5518;
+  --oro:        #755b15;
+  --oro-chiaro: #5f4712;
   --testo:      #2b2418;
-  --attenuato:  #7a6340;
+  --attenuato:  #675234;
   --filo:       rgba(124, 98, 30, .38);
   --filo-tenue: rgba(124, 98, 30, .16);
   --velo:       rgba(43, 36, 24, .04);
@@ -52,6 +64,13 @@
 
   --armonico: #2f6f5c;
   --tensione: #97321f;
+
+  --armonico-testo:  #28614f;
+  --tensione-testo:  #97321f;
+  --el-fuoco-testo:  #9a3f1a;
+  --el-terra-testo:  #4d6130;
+  --el-aria-testo:   #755b12;
+  --el-acqua-testo:  #2f5a7d;
 
   --ombra: 0 12px 28px -22px rgba(43, 36, 24, .6);
 }
@@ -232,9 +251,9 @@ blockquote { margin: 1.4rem 0; padding-left: 1.2rem; border-left: 2px solid var(
 .fase-cosa { color: var(--attenuato); font-size: .86rem; }
 .fase-stato { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
               text-align: right; color: var(--attenuato); }
-.fasi .fase-fatta .fase-stato { color: var(--armonico); }
+.fasi .fase-fatta .fase-stato { color: var(--armonico-testo); }
 .fasi .fase-corso .fase-stato { color: var(--oro); }
-.fasi .fase-fatta .sigla { color: var(--armonico); }
+.fasi .fase-fatta .sigla { color: var(--armonico-testo); }
 
 /* --- moduli --------------------------------------------------------------- */
 
@@ -276,10 +295,10 @@ blockquote { margin: 1.4rem 0; padding-left: 1.2rem; border-left: 2px solid var(
 .griglia tbody tr:hover td { background: var(--velo); }
 .griglia.fitta { font-size: .8rem; }
 .griglia.fitta td { padding: 5px 8px; }
-.griglia .robot td { color: var(--attenuato); opacity: .72; }
+.griglia .robot td { color: var(--attenuato); }
 .griglia.definizioni th { text-transform: none; letter-spacing: 0; font-size: .88rem;
                           color: var(--testo); padding: 7px 10px; border-bottom: 1px solid var(--filo-tenue); }
-.stato-4, .stato-5 { color: var(--tensione); }
+.stato-4, .stato-5 { color: var(--tensione-testo); }
 
 /* --- regia ---------------------------------------------------------------- */
 
@@ -367,9 +386,9 @@ blockquote { margin: 1.4rem 0; padding-left: 1.2rem; border-left: 2px solid var(
 }
 .campo input:focus, .campo select:focus { border-color: var(--oro); outline: none; }
 .campo input[readonly] { color: var(--attenuato); background: var(--pannello-2); }
-.facoltativo { text-transform: none; letter-spacing: 0; opacity: .7; font-size: .95em; }
+.facoltativo { text-transform: none; letter-spacing: 0; font-size: .95em; }
 .aiuto { font-size: .82rem; color: var(--attenuato); margin: .45rem 0 0; max-width: 62ch; }
-.errore-campo { font-size: .84rem; color: var(--tensione); margin: .45rem 0 0; }
+.errore-campo { font-size: .84rem; color: var(--tensione-testo); margin: .45rem 0 0; }
 
 /* --- scelte a pulsante --------------------------------------------------- */
 
@@ -449,29 +468,29 @@ blockquote { margin: 1.4rem 0; padding-left: 1.2rem; border-left: 2px solid var(
 
 .g { width: 30px; text-align: center; }
 .g .glifo { width: 1.25rem; height: 1.25rem; }
-.retro .glifo { width: .85rem; height: .85rem; color: var(--tensione); }
+.retro .glifo { width: .85rem; height: .85rem; color: var(--tensione-testo); }
 .piccolo { font-size: .8rem; }
 .punteggio { color: var(--oro); font-variant-numeric: tabular-nums; }
 .conteggio { color: var(--attenuato); font-size: .8rem; font-variant-numeric: tabular-nums; }
 
 /* Cio' che dipende dall'ora ignota si vede che e' incerto, non si nasconde. */
-.incerto, .incerto td { color: var(--attenuato); opacity: .62; font-style: italic; }
+.incerto, .incerto td { color: var(--attenuato); font-style: italic; }
 .bollino { display: inline-block; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase;
            border: 1px solid var(--filo); border-radius: 2px; padding: 2px 7px;
            color: var(--attenuato); font-style: normal; vertical-align: .05em; }
-.bollino-bene    { border-color: var(--armonico); color: var(--armonico); }
+.bollino-bene    { border-color: var(--armonico); color: var(--armonico-testo); }
 .bollino-attento { border-color: var(--oro); color: var(--oro); }
 
-.aspetto-armonico { color: var(--armonico); }
-.aspetto-tensione { color: var(--tensione); }
+.aspetto-armonico { color: var(--armonico-testo); }
+.aspetto-tensione { color: var(--tensione-testo); }
 .aspetto-neutro   { color: var(--oro); }
 .aspetto-armonico .glifo, .aspetto-tensione .glifo, .aspetto-neutro .glifo {
   width: 1rem; height: 1rem; margin-right: .2rem; }
 
-.el-fuoco { color: var(--el-fuoco); } .el-terra { color: var(--el-terra); }
-.el-aria  { color: var(--el-aria); }  .el-acqua { color: var(--el-acqua); }
-.fuoco { color: var(--el-fuoco); } .terra { color: var(--el-terra); }
-.aria  { color: var(--el-aria); }  .acqua { color: var(--el-acqua); }
+.el-fuoco { color: var(--el-fuoco-testo); } .el-terra { color: var(--el-terra-testo); }
+.el-aria  { color: var(--el-aria-testo); }  .el-acqua { color: var(--el-acqua-testo); }
+.fuoco { color: var(--el-fuoco-testo); } .terra { color: var(--el-terra-testo); }
+.aria  { color: var(--el-aria-testo); }  .acqua { color: var(--el-acqua-testo); }
 
 .barra { display: grid; grid-template-columns: 5.5rem 1fr 2.4rem; align-items: center;
          gap: 12px; margin: 8px 0; font-size: .85rem; }
@@ -640,8 +659,8 @@ tr.acceso td, td.acceso, th.acceso { background: rgba(201, 162, 39, .14); }
 .scaletta-cella .glifo { width: 1.05rem; height: 1.05rem; display: block; margin: .3rem auto 0; }
 .scaletta-orbe { display: block; font-size: .58rem; color: var(--attenuato);
                  font-variant-numeric: tabular-nums; line-height: 1; margin-top: .1rem; }
-.scaletta-cella.asp-armonico { color: var(--armonico); background: rgba(63, 143, 122, .1); }
-.scaletta-cella.asp-tensione { color: var(--tensione); background: rgba(180, 67, 47, .1); }
+.scaletta-cella.asp-armonico { color: var(--armonico-testo); background: rgba(63, 143, 122, .1); }
+.scaletta-cella.asp-tensione { color: var(--tensione-testo); background: rgba(180, 67, 47, .1); }
 .scaletta-cella.asp-neutro   { color: var(--oro);      background: rgba(201, 162, 39, .1); }
 .scaletta-cella:hover { outline: 1px solid var(--oro); outline-offset: -1px; }
 
@@ -719,11 +738,13 @@ tr.acceso td, td.acceso, th.acceso { background: rgba(201, 162, 39, .14); }
 .volta-tasto {
   width: 34px; height: 34px; display: grid; place-items: center; padding: 0;
   font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer;
-  color: var(--oro-chiaro); background: rgba(11, 16, 38, .74);
+  /* Il fondo e' scuro in tutte e due le vesti: l'oro della pergamena, che e'
+     quasi marrone, qui sopra spariva. */
+  color: #e8d18a; background: rgba(11, 16, 38, .74);
   border: 1px solid var(--filo); border-radius: 3px;
   -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
 }
-.volta-tasto:hover { background: rgba(11, 16, 38, .92); color: var(--oro); border-color: var(--oro); }
+.volta-tasto:hover { background: rgba(11, 16, 38, .92); color: #fff3c4; border-color: var(--oro); }
 .volta-tasto:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
 
 .volta-aiuto { margin: .7rem auto 0; max-width: 44rem; font-size: .78rem;
@@ -734,6 +755,7 @@ tr.acceso td, td.acceso, th.acceso { background: rgba(201, 162, 39, .14); }
 
 /* Il cielo e' nero anche sulla pergamena: un cielo beige non e' un cielo.
    Solo la cornice e le etichette si adattano alla veste. */
+[data-veste="pergamena"] .pianeta-cielo { --oro-chiaro: #f6e7b0; }
 [data-veste="pergamena"] .volta { filter: drop-shadow(0 18px 36px rgba(43, 36, 24, .35)); }
 
 .pianeta-cielo use { pointer-events: none; }
@@ -889,8 +911,8 @@ tr.acceso td, td.acceso, th.acceso { background: rgba(201, 162, 39, .14); }
 }
 .azioni-moderazione { display: flex; gap: 8px; flex-wrap: wrap; margin: .4rem 0; }
 .azioni-moderazione .bottone { padding: 7px 14px; font-size: .72rem; }
-.bottone-male { border-color: var(--tensione); color: var(--tensione); }
-.bottone-male:hover { background: var(--tensione); color: var(--notte); border-color: var(--tensione); }
+.bottone-male { border-color: var(--tensione); color: var(--tensione-testo); }
+.bottone-male:hover { background: var(--tensione-testo); color: var(--notte); border-color: var(--tensione); }
 .linguette .linguetta .conteggio { margin-left: .3rem; }
 
 .anteprima { border: 1px solid var(--filo-tenue); border-radius: 3px; padding: 18px 22px;
@@ -960,8 +982,7 @@ tr.acceso td, td.acceso, th.acceso { background: rgba(201, 162, 39, .14); }
    cosa. Un filetto verticale basta a dirlo senza aggiungere parole. */
 .navigazione .voce-soglia { margin-left: 8px; padding-left: 10px;
                             border-left: 1px solid var(--filo-tenue); }
-.navigazione .voce-soglia a { color: var(--oro-chiaro); opacity: .82; }
-.navigazione .voce-soglia a:hover { opacity: 1; }
+.navigazione .voce-soglia a { color: var(--oro-chiaro); }
 
 /* ===========================================================================
    L'archivio: persone, eventi, nazioni
@@ -983,10 +1004,10 @@ tr.acceso td, td.acceso, th.acceso { background: rgba(201, 162, 39, .14); }
 .voce-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 
 /* Le classi di Rodden: il colore dice a colpo d'occhio quanto e' solida l'ora. */
-.rodden-aa { border-color: var(--armonico); color: var(--armonico); }
-.rodden-a  { border-color: var(--armonico); color: var(--armonico); opacity: .85; }
+.rodden-aa { border-color: var(--armonico); color: var(--armonico-testo); }
+.rodden-a  { border-color: var(--armonico); color: var(--armonico-testo); border-style: dashed; }
 .rodden-b  { border-color: var(--oro); color: var(--oro); }
-.rodden-c, .rodden-dd { border-color: var(--tensione); color: var(--tensione); }
+.rodden-c, .rodden-dd { border-color: var(--tensione); color: var(--tensione-testo); }
 .rodden-x  { border-color: var(--filo); color: var(--attenuato); }
 
 .scheda-archivio { margin: 0 0 1.6rem; padding: 14px 18px; border-left: 3px solid var(--oro);
@@ -1035,7 +1056,7 @@ tr.acceso td, td.acceso, th.acceso { background: rgba(201, 162, 39, .14); }
 .indice-ciclico a:hover .ic-evento { opacity: 1; stroke-width: 3; }
 .indice-ciclico text { font-family: inherit; fill: var(--attenuato, #8a93b0); }
 .indice-ciclico .ic-etichetta { font-size: 11px; }
-.indice-ciclico .ic-anno { font-size: 10px; fill: var(--tensione, #c0574f); }
+.indice-ciclico .ic-anno { font-size: 10px; fill: var(--tensione-testo); }
 .indice-ciclico .ic-legenda { font-size: 10px; }
 details.ciclo { border-top: 1px solid var(--filo-tenue); padding: .4rem 0; }
 details.ciclo summary { cursor: pointer; list-style-position: outside; }
@@ -1225,7 +1246,7 @@ details.ciclo summary h2 { display: inline; font-size: 1.15rem; }
 .modulo-domanda .bottone { align-self: flex-start; margin-top: .6rem; }
 .domanda .responso { text-align: center; margin: .6rem 0 .2rem; }
 .sfera-forse + .responso { color: var(--testo); }
-.sfera-no + .responso { color: var(--tensione); }
+.sfera-no + .responso { color: var(--tensione-testo); }
 .domanda-posta { text-align: center; font-style: italic; margin: 0 auto; max-width: 36rem; }
 .domanda-avvertenze { padding-left: 1.2rem; }
 .domanda-avvertenze li { margin-bottom: .4rem; }

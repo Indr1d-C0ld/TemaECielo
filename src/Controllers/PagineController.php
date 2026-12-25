@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Vista;
+use App\Support\Informativa;
 use App\Support\Markdown;
 
 final class PagineController
@@ -33,7 +34,7 @@ final class PagineController
         return Response::html(Vista::pagina('pagina', [
             'titolo'      => (string) $pagina['titolo'],
             'sottotitolo' => (string) $pagina['sottotitolo'],
-            'corpo'       => Markdown::rendi((string) $pagina['corpo']),
+            'corpo'       => Markdown::rendi(Informativa::riempi((string) $pagina['corpo'])),
             'aggiornata'  => (string) $pagina['aggiornata'],
             'sezione'     => 'pagina',
         ]));

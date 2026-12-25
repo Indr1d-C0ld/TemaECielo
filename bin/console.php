@@ -12,6 +12,8 @@ declare(strict_types=1);
  *   php bin/console.php admin:esiste     esce con 0 se esiste gia' un amministratore
  *   php bin/console.php partizioni       aggiunge le partizioni mensili mancanti ad `accessi`
  *   php bin/console.php privacy:purga    cancella il registro accessi oltre N giorni [giorni]
+ *   php bin/console.php privacy:riserbo  toglie luoghi e date dalle righe vecchie del registro
+ *   php bin/console.php informativa      confronta l'informativa con il modello, o la sostituisce
  *   php bin/console.php astro            stato del motore astronomico
  *   php bin/console.php astro:prova      calcola una carta di prova e la stampa
  */
@@ -79,6 +81,8 @@ exit(match ($comando) {
     'admin:esiste'   => cmdAdminEsiste(),
     'partizioni'     => cmdPartizioni(),
     'privacy:purga'  => cmdPrivacyPurga($argv),
+    'privacy:riserbo' => cmdPrivacyRiserbo($argv),
+    'informativa'    => cmdInformativa($argv),
     'cache:purga'    => cmdCachePurga($argv),
     'astro'          => cmdAstro(),
     'astro:prova'    => cmdAstroProva($argv),
@@ -97,6 +101,8 @@ function cmdAiuto(): int
     scrivi("  admin:esiste     esce con 0 se un amministratore esiste gia'");
     scrivi("  partizioni       aggiunge le partizioni mensili mancanti ad `accessi`");
     scrivi("  privacy:purga    cancella accessi, eventi, sessioni oltre N giorni   [giorni]");
+    scrivi("  privacy:riserbo  toglie luoghi e date dalle righe vecchie del registro   [--esegui]");
+    scrivi("  informativa      confronta l'informativa col modello   [--applica]");
     scrivi("  cache:purga      butta la cache del motore   [giorni, 0 = tutta]");
     scrivi("  astro            stato del motore astronomico");
     scrivi("  astro:prova      calcola una carta di prova   [AAAA-MM-GG HH:MM lat lon]");
@@ -316,6 +322,74 @@ function cmdPrivacyPurga(array $argv): int
     foreach (\App\Support\Manutenzione::purga($giorni) as $tabella => $n) {
         bene(sprintf('%-9s %d righe oltre i %d giorni', $tabella, $n, $giorni));
     }
+    scrivi('');
+
+    return 0;
+}
+
+/**
+ * Le righe scritte prima che il registro imparasse a tacere luoghi e date.
+ * Senza --esegui conta soltanto. Non si torna indietro.
+ */
+function cmdPrivacyRiserbo(array $argv): int
+{
+    $davvero = in_array('--esegui', $argv, true);
+    titolo('Luoghi e date nel registro accessi');
+    foreach (\App\Support\Riserbo::ripulisci($davvero) as $tabella => $n) {
+        $davvero ? bene(sprintf('%-9s %d righe ripulite', $tabella, $n))
+                 : attento(sprintf('%-9s %d righe da ripulire', $tabella, $n));
+    }
+    if (!$davvero) {
+        scrivi("    Nessuna riga e' stata toccata. Per farlo: privacy:riserbo --esegui");
+    }
+    scrivi('');
+
+    return 0;
+}
+
+/**
+ * L'informativa pubblicata contro il modello. Con --applica la sostituisce, e
+ * mette da parte il testo di prima in storage/log/, che l'installazione non tocca.
+ */
+function cmdInformativa(array $argv): int
+{
+    titolo('Informativa sulla privacy');
+    $slug    = \App\Support\Informativa::SLUG;
+    $modello = \App\Support\Informativa::modello();
+    $attuale = Database::valore('SELECT corpo FROM pagine WHERE slug = ?', [$slug]);
+
+    foreach (['titolare', 'contatto'] as $k) {
+        if (trim((string) Config::get('privacy.' . $k, '')) === '') {
+            attento("privacy.{$k} non e' in config.php: l'informativa usa una formula generica.");
+        }
+    }
+    if (is_string($attuale) && trim(str_replace("\r\n", "\n", $attuale)) === trim($modello)) {
+        bene("e' gia' quella del modello.");
+        scrivi('');
+        return 0;
+    }
+    if (!in_array('--applica', $argv, true)) {
+        attento(is_string($attuale) ? 'il testo pubblicato e\' diverso dal modello.' : 'la pagina non esiste ancora.');
+        scrivi('    Per pubblicare il modello: informativa --applica');
+        scrivi('');
+        return 0;
+    }
+
+    if (is_string($attuale)) {
+        $copia = (string) $GLOBALS['__project_root'] . '/storage/log/informativa-' . date('Ymd-His') . '.md';
+        if (file_put_contents($copia, $attuale) === false) {
+            return male("Non riesco a salvare il testo di prima in {$copia}: non cambio niente.");
+        }
+        bene('testo di prima in ' . $copia);
+    }
+    Database::esegui(
+        "INSERT INTO pagine (slug, titolo, sottotitolo, corpo, stato, in_menu, ordine, creata, aggiornata)
+         VALUES (?, 'Informativa sulla privacy', 'Che cosa raccoglie il portale, perché, e per quanto tempo', ?, 'pubblicata', 1, 10, NOW(), NOW())
+         ON DUPLICATE KEY UPDATE titolo = VALUES(titolo), sottotitolo = VALUES(sottotitolo),
+             corpo = VALUES(corpo), stato = 'pubblicata', aggiornata = NOW()",
+        [$slug, $modello],
+    );
+    bene('pubblicata.');
     scrivi('');
 
     return 0;

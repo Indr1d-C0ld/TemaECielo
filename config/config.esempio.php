@@ -46,5 +46,8 @@ return [
         // 0 = conservazione illimitata degli accessi.
         'purga_accessi_giorni' => 0,
         'anonimizza_ip'        => false,
+        // Chi e' il titolare e dove gli si scrive: l'informativa li riporta.
+        'titolare'             => '',
+        'contatto'             => '',   // un indirizzo https://, o un percorso del portale
     ],
 ];

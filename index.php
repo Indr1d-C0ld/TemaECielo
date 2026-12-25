@@ -67,6 +67,7 @@ Session::avvia();
 // indirizzi delle carte. L'admin passa: altrimenti non potrebbe rientrare per
 // spegnere la modalita', e resterebbe chiuso fuori dal proprio portale.
 $percorso = $richiesta->percorso();
+$GLOBALS['__percorso'] = $percorso;   // il layout ne ricava l'indirizzo canonico
 $sempreAperti = ['/accesso', '/uscita'];
 
 if (!in_array($percorso, $sempreAperti, true)

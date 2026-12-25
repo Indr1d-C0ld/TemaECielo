@@ -546,7 +546,7 @@ final class RuotaTema
 
             [$px, $py] = Svg::punto(self::CX, self::CY, $this->r['est_pianeta'], $mostra);
             $fuori[] = sprintf(
-                '<g class="pianeta pianeta-esterno" data-corpo="est:%s" opacity=".85">'
+                '<g class="pianeta pianeta-esterno" data-corpo="est:%s">'
                 . '<use href="#gl-%s" x="%.1f" y="%.1f" width="24" height="24" '
                 . 'color="var(--oro-chiaro, #e8d18a)"/>',
                 htmlspecialchars((string) $chiave, ENT_QUOTES),

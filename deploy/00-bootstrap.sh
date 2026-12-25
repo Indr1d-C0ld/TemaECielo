@@ -204,6 +204,9 @@ return [
         // Per attivare la purga, mettere qui il numero di giorni (es. 90).
         'purga_accessi_giorni' => 0,
         'anonimizza_ip'        => false,
+        // Chi e' il titolare e dove gli si scrive: l'informativa li riporta.
+        'titolare'             => '',
+        'contatto'             => '',
     ],
 ];
 PHPEOF

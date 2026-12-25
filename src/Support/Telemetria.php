@@ -55,8 +55,11 @@ final class Telemetria
             // nascita — /api/fuso?data=…&ora=…, /api/luoghi?q=<il paese
             // natale> — e il registro accessi li teneva accanto all'IP, anche
             // dopo che la carta era stata cancellata. Delle API resta il
-            // percorso, non la domanda.
-            $parametri = str_contains($richiesta->percorso(), '/api/') ? '' : (string) ($_SERVER['QUERY_STRING'] ?? '');
+            // percorso, non la domanda. Delle pagine resta la domanda senza i
+            // valori personali: vedi Riserbo.
+            $parametri = str_contains($richiesta->percorso(), '/api/')
+                ? ''
+                : Riserbo::parametri((string) ($_SERVER['QUERY_STRING'] ?? ''));
             $dove = self::dove($ip);
 
             Database::esegui(
@@ -83,7 +86,7 @@ final class Telemetria
                     $risposta->stato(),
                     $risposta->lunghezza(),
                     $ms,
-                    self::taglia($richiesta->referente(), 255),
+                    self::taglia(Riserbo::referente($richiesta->referente()), 255),
                     self::taglia($richiesta->lingua(), 100),
                     $ua,
                     $sc['famiglia'],
@@ -118,7 +121,7 @@ final class Telemetria
                 $sc['dispositivo'],
                 $sc['bot'] ? 1 : 0,
                 self::taglia($r->percorso(), 255),
-                self::taglia($r->referente(), 255),
+                self::taglia(Riserbo::referente($r->referente()), 255),
             ],
         );
     }

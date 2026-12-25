@@ -1,0 +1,43 @@
+# Tutte le prove, da zero, su un Debian 13 vuoto: la stessa versione del
+# server, con PHP, MariaDB e Swiss Ephemeris presi dai pacchetti.
+name: Prove
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prove-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Mese, per rinnovare le fonti
+        id: mese
+        run: echo "mese=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      # Un centinaio di megabyte di GeoNames e stelle: si scaricano una volta al mese.
+      - uses: actions/cache@v6
+        with:
+          path: fonti
+          key: fonti-${{ steps.mese.outputs.mese }}-${{ hashFiles('tests/ambiente.sh') }}
+
+      - name: Ambiente
+        run: bash tests/ambiente.sh
+
+      - name: Sintassi
+        run: find . -name '*.php' -not -path './fonti/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Prove
+        run: bash tests/tutte.sh

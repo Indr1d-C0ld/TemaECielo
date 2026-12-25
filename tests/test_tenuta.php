@@ -255,6 +255,11 @@ prova('...e restituisce comunque «non so», non un paese a caso', static functi
         ?: 'ha attribuito un paese a un indirizzo che non esiste';
 });
 
+// Senza l'archivio geografico (facoltativo: otto milioni di righe) non c'e'
+// niente da risolvere, e queste due prove si saltano.
+if ((int) Database::valore('SELECT COUNT(*) FROM (SELECT 1 FROM geoip_reti LIMIT 1) t') === 0) {
+    echo "  \033[1;33m(archivio geografico vuoto: due prove saltate)\033[0m\n";
+} else {
 prova('Un indirizzo vero continua a risolversi', static function () {
     $g = \App\Support\Rete::geolocalizza('8.8.8.8');
     $o = \App\Support\Rete::operatore('8.8.8.8');
@@ -268,6 +273,7 @@ prova('Anche in IPv6', static function () {
     $g = \App\Support\Rete::geolocalizza('2001:4860:4860::8888');
     return ($g !== null && $g['paese'] !== '') ?: 'IPv6 non risolto';
 });
+}
 
 echo "\n\033[1;36m══ HEAD e' un GET senza corpo ══\033[0m\n";
 

@@ -1,5 +1,7 @@
 # Tema e Cielo
 
+[![Prove](https://github.com/Indr1d-C0ld/TemaECielo/actions/workflows/prove.yml/badge.svg)](https://github.com/Indr1d-C0ld/TemaECielo/actions/workflows/prove.yml)
+
 Portale astrologico e astronomico. Il visitatore lascia data, ora e luogo di nascita; il
 portale restituisce il **tema natale disegnato**, la **volta celeste reale** di quell'istante
 da quel punto della Terra, e tutto ciò che da quei tre dati si può calcolare — posizioni,
@@ -37,7 +39,7 @@ NASA. Niente è approssimato e niente è inventato.
 | **Comunità** | Guestbook con due voti distinti (gradimento e attinenza), moderazione, statistiche pubbliche aggregate. |
 | **Regia** | Pannello per corpus, pagine redazionali, impostazioni, blocchi, registro accessi geolocalizzato offline. Tutte le carte salvate consultabili, e da ognuna una scheda per l'archivio. |
 
-**559 prove di regressione**, che non confrontano i risultati con altri programmi di
+**606 prove di regressione**, che non confrontano i risultati con altri programmi di
 astrologia — potrebbero sbagliare insieme — ma con fatti verificabili: agli equinozi il Sole
 risulta a 0° entro un centesimo di grado, la Stella Polare sta a un'altezza pari alla
 latitudine, a Longyearbyen il Sole non tramonta a giugno, l'equinozio del 2026 cade alle 14:46
@@ -506,6 +508,8 @@ php bin/console.php migra:stato      elenca applicate e pendenti
 php bin/console.php admin:password   crea o cambia la password dell'amministratore
 php bin/console.php partizioni       aggiunge le partizioni mensili ad `accessi`
 php bin/console.php privacy:purga    cancella accessi, eventi, sessioni oltre N giorni   [giorni]
+php bin/console.php privacy:riserbo  toglie luoghi e date dalle righe vecchie del registro   [--esegui]
+php bin/console.php informativa      confronta l'informativa col modello   [--applica]
 php bin/console.php cache:purga      butta la cache del motore    [giorni, 0 = tutta]
 php bin/console.php astro            stato del motore astronomico
 php bin/console.php astro:prova      calcola una carta di prova   [AAAA-MM-GG HH:MM lat lon]
@@ -549,12 +553,28 @@ scrivibili dal web server i file che la riga di comando crea in `storage/` — i
 errori del mese, la cache del mondo: nati con i permessi dell'utente, il web server non poteva
 più scriverci, e gli errori si perdevano in silenzio.
 
-Le prove si lanciano una per una, e nessuna lascia traccia nel database — quelle che devono
-scriverci lo fanno dentro una transazione che poi annullano:
+### Le prove
+
+Nessuna lascia traccia nel database: quelle che devono scriverci lo fanno dentro una transazione
+che poi annullano.
 
 ```bash
-for t in tests/test_*.php; do php "$t"; done
+bash tests/tutte.sh          # tutte, con il totale; esce con 1 se qualcosa non va
+php tests/test_astro.php     # una sola
 ```
+
+A ogni modifica di `main` e a ogni pull request le lancia anche GitHub (`.github/workflows/prove.yml`),
+su un **Debian 13 vuoto**: PHP, MariaDB e Swiss Ephemeris dai pacchetti, le fonti scaricate, il
+database creato e riempito da capo. È anche la prova che il portale si installa da zero. Lo stesso
+ambiente si ha in casa, con Docker, in sei o sette minuti:
+
+```bash
+docker run --rm -v "$PWD":/origine:ro debian:trixie bash -c \
+  'cp -r /origine /prova && cd /prova && bash tests/ambiente.sh && bash tests/tutte.sh'
+```
+
+Lì l'archivio geografico degli indirizzi resta vuoto (otto milioni di righe), e le poche prove che lo
+interrogano si saltano: il totale è un po' più basso.
 
 ---
 
@@ -590,7 +610,7 @@ db/semi/             il corpus interpretativo e le 273 voci dell'archivio, i fra
                      i 78 tarocchi
 deploy/              bootstrap, installazione, conf Apache
 docs/                DESIGN.md (il progetto per esteso), FONTI.md
-tests/               559 prove di regressione in 20 file
+tests/               606 prove di regressione in 22 file
 ```
 
 ---
@@ -703,8 +723,12 @@ corpus, pagine e messaggi del portale sono stati riallineati, e una prova lo con
 Il portale tratta insieme **data-ora-luogo di nascita** e **indirizzi IP**. Chi lo mette online
 è il titolare del trattamento. Il software offre, già pronti:
 
-- **informativa** come pagina redazionale, richiamata sotto il modulo e sotto il guestbook; il
-  modello dice chi vede che cosa, che cosa resta dopo una cancellazione e come chiedere;
+- **informativa** come pagina redazionale, richiamata sotto il modulo e sotto il guestbook. Il
+  modello sta in `db/pagine/informativa.md` e si pubblica con `php bin/console.php informativa
+  --applica`, che mette da parte il testo di prima. Durata del registro, forma degli indirizzi,
+  titolare e contatto (`privacy.titolare`, `privacy.contatto`) si leggono dalla configurazione quando
+  la pagina si apre, così il testo non può dire una cosa diversa da quella che il portale fa. Va
+  riletta e adattata: per esempio, le copie di sicurezza descritte sono quelle del nostro server;
 - **cancellazione autonoma** della propria carta dal permalink, senza account: si cancellano
   carta e dati di nascita, e l'indirizzo smette di funzionare per chiunque. I disegni scaricati
   non restano nelle cache condivise (`Cache-Control: private, no-store`);
@@ -721,7 +745,9 @@ Il portale tratta insieme **data-ora-luogo di nascita** e **indirizzi IP**. Chi 
 - **nessun dato di nascita nella telemetria**: gli eventi registrano che un calcolo, una ricerca
   di luogo o una sinastria sono avvenuti, non con quali dati; delle richieste alle API
   (`/api/fuso?data=…&ora=…`, `/api/luoghi?q=…`) il registro accessi tiene il percorso, non la
-  domanda;
+  domanda. Delle pagine che si aprono con luogo e data nell'indirizzo (`/cielo?luogo=…`) tiene i soli
+  valori innocui, da un elenco (`Support\Riserbo`): degli altri resta il nome, `luogo=*`. Dal
+  referente toglie tutta la domanda. `privacy:riserbo` applica la stessa regola alle righe vecchie;
 - **purga programmata** del registro accessi, degli eventi e delle sessioni
   (`privacy.purga_accessi_giorni`), fatta dal portale stesso o con `privacy:purga`;
 - **anonimizzazione** dell'IP (`privacy.anonimizza_ip`) nel registro accessi e nelle sessioni.
@@ -745,6 +771,28 @@ che la regia ha calcolato e documentato.
 I dati della seconda persona in una sinastria **non vengono salvati come carta** e il suo nome
 non viene registrato: il calcolo resta nella cache del motore, senza nome, e se nessuno lo
 richiede si cancella dopo trenta giorni.
+
+### Le anteprime dei collegamenti
+
+Incollato in una chat o su un social, un indirizzo del portale mostra titolo, due righe e
+un'immagine (Open Graph, `Support\Anteprima`), diversa per il tema, il cielo, il mondo e i tarocchi.
+**La carta di un visitatore ha un'anteprima generica**, senza nome né data: chi riceve il
+collegamento, e il servizio che prepara l'anteprima, non leggono di chi è prima di aprirlo.
+
+| | |
+|---|---|
+| ![Anteprima della pagina iniziale](assets/anteprime/tema.jpg) | ![Anteprima del cielo](assets/anteprime/cielo.jpg) |
+| ![Anteprima del mondo](assets/anteprime/mondo.jpg) | ![Anteprima dei tarocchi](assets/anteprime/tarocchi.jpg) |
+
+---
+
+## Leggibilità
+
+Le due vesti, notte e pergamena, rispettano il livello AA delle WCAG 2.1: almeno 4,5 a 1 per il
+testo, 3 a 1 per linee e segni. I colori di aspetti ed elementi hanno due versioni, una per le linee
+e una, `-testo`, per le scritte. `tests/test_contrasto.php` legge i colori dal foglio di stile e
+rifà i conti. Fanno eccezione i nomi delle stelle nella volta, che di giorno e al crepuscolo
+sbiadiscono apposta, come le stelle.
 
 ---
 

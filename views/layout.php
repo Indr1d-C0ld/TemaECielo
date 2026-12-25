@@ -11,6 +11,11 @@ use App\Core\Config;
 use App\Core\Session;
 
 $lampi = Session::lampi();
+$ante  = \App\Support\Anteprima::per(
+    get_defined_vars(),
+    (string) ($GLOBALS['__percorso'] ?? '/'),
+    ($_SERVER['QUERY_STRING'] ?? '') !== '',
+);
 $voci = [
     ['/calcola',     'Calcola',      'home',        false],
     ['/cielo',       'Il cielo',     'cielo',       false],
@@ -36,7 +41,22 @@ $voci[] = Auth::amministratore()
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e(($titolo ?? '') === 'Tema e Cielo' || ($titolo ?? '') === '' ? 'Tema e Cielo' : $titolo . ' — Tema e Cielo') ?></title>
-<meta name="description" content="Il tema natale calcolato con la Swiss Ephemeris e la volta celeste reale dell'istante di nascita.">
+<meta name="description" content="<?= e($ante['descrizione']) ?>">
+<?php if ($ante['indirizzo'] !== null): ?>
+<link rel="canonical" href="<?= e($ante['indirizzo']) ?>">
+<meta property="og:url" content="<?= e($ante['indirizzo']) ?>">
+<?php endif; ?>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tema e Cielo">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="<?= e($ante['titolo']) ?>">
+<meta property="og:description" content="<?= e($ante['descrizione']) ?>">
+<meta property="og:image" content="<?= e($ante['immagine']) ?>">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="<?= e($ante['alt']) ?>">
+<meta name="twitter:card" content="summary_large_image">
 <script src="<?= e(risorsa('js/veste.js')) ?>" nonce="<?= e(nonce()) ?>"></script>
 <link rel="stylesheet" href="<?= e(risorsa('css/temaecielo.css')) ?>">
 <?php if (($mappa ?? false) === true): ?>
