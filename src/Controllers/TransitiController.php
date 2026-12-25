@@ -33,7 +33,7 @@ final class TransitiController
     {
         $dati = $this->calcola($r, (string) ($argomenti['gettone'] ?? ''));
         if ($dati === null) {
-            return $this->nonTrovata();
+            return self::nonTrovata();
         }
         Telemetria::evento('calendario', $dati['inizio']->format('Y-m'));
 
@@ -49,7 +49,7 @@ final class TransitiController
     {
         $dati = $this->calcola($r, (string) ($argomenti['gettone'] ?? ''));
         if ($dati === null) {
-            return $this->nonTrovata();
+            return self::nonTrovata();
         }
         Telemetria::evento('calendario_ics', $dati['inizio']->format('Y-m'));
 
@@ -129,21 +129,11 @@ final class TransitiController
     /** @return array<string,mixed>|null */
     private function calcola(Request $r, string $gettone): ?array
     {
-        $gettone = (string) preg_replace('/[^a-f0-9]/', '', $gettone);
-        $riga = Database::riga(
-            'SELECT c.esito, s.nome, s.precisione_ora
-               FROM calcoli c
-               JOIN calcoli_soggetti cs ON cs.calcolo_id = c.id AND cs.ruolo = \'primo\'
-               JOIN soggetti s ON s.id = cs.soggetto_id
-              WHERE c.gettone = ?
-              ORDER BY cs.soggetto_id
-              LIMIT 1',
-            [$gettone],
-        );
-        $tema = $riga !== null ? json_decode((string) $riga['esito'], true) : null;
-        if (!is_array($tema)) {
+        $carta = self::carta($gettone);
+        if ($carta === null) {
             return null;
         }
+        $tema = $carta['tema'];
 
         $inizio = self::primoDelMese((string) ($r->query('da') ?? ''));
         $fine   = $inizio->modify('+12 months');
@@ -158,20 +148,57 @@ final class TransitiController
             'jd_a'     => $a,
         ])['transiti'];
 
-        $voce = \App\Archivio\Archivio::perCalcoloGettone($gettone);
-
         return [
-            'gettone'  => $gettone,
-            'nome'     => (string) ($voce['nome'] ?? $riga['nome']),
+            'gettone'  => $carta['gettone'],
+            'nome'     => $carta['nome'],
             'inizio'   => $inizio,
             'fine'     => $fine,
             'jdDa'     => $da,
             'jdA'      => $a,
             'marte'    => $marte,
-            'ignota'   => ($tema['carta']['ora_ignota'] ?? false) === true,
-            'circa'    => $riga['precisione_ora'] === 'approssimativa',
+            'ignota'   => $carta['ignota'],
+            'circa'    => $carta['circa'],
             'transiti' => $transiti,
             'date'     => Transiti::date($transiti, $da, $a),
+        ];
+    }
+
+    /**
+     * Una carta salvata, come serve alle pagine che la muovono nel tempo.
+     *
+     * @return array{gettone:string,nome:string,ignota:bool,circa:bool,tema:array<string,mixed>,nascita:string,
+     *               luogo:string,lat:float,lon:float,alt:int,fuso:string}|null
+     */
+    public static function carta(string $gettone): ?array
+    {
+        $gettone = (string) preg_replace('/[^a-f0-9]/', '', $gettone);
+        $riga = Database::riga(
+            'SELECT c.esito, s.nome, s.precisione_ora, s.data_nascita, s.luogo_nome, s.lat, s.lon, s.altitudine, s.fuso
+               FROM calcoli c
+               JOIN calcoli_soggetti cs ON cs.calcolo_id = c.id AND cs.ruolo = \'primo\'
+               JOIN soggetti s ON s.id = cs.soggetto_id
+              WHERE c.gettone = ?
+              ORDER BY cs.soggetto_id
+              LIMIT 1',
+            [$gettone],
+        );
+        $tema = $riga !== null ? json_decode((string) $riga['esito'], true) : null;
+        if (!is_array($tema)) {
+            return null;
+        }
+
+        return [
+            'gettone' => $gettone,
+            'nome'    => (string) (\App\Archivio\Archivio::perCalcoloGettone($gettone)['nome'] ?? $riga['nome']),
+            'ignota'  => ($tema['carta']['ora_ignota'] ?? false) === true,
+            'circa'   => $riga['precisione_ora'] === 'approssimativa',
+            'tema'    => $tema,
+            'nascita' => (string) $riga['data_nascita'],
+            'luogo'   => (string) $riga['luogo_nome'],
+            'lat'     => (float) $riga['lat'],
+            'lon'     => (float) $riga['lon'],
+            'alt'     => (int) $riga['altitudine'],
+            'fuso'    => \App\Luogo\Tempo::zonaValida((string) $riga['fuso']) ? (string) $riga['fuso'] : self::FUSO,
         ];
     }
 
@@ -191,7 +218,7 @@ final class TransitiController
         return (new \DateTimeImmutable('now', $fuso))->modify('first day of this month')->setTime(0, 0);
     }
 
-    private function nonTrovata(): Response
+    public static function nonTrovata(): Response
     {
         return Response::html(Vista::pagina('errors/generico', [
             'titolo'    => 'Carta non trovata',

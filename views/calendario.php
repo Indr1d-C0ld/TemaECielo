@@ -153,6 +153,7 @@ $adesso = time() / 86400.0 + 2440587.5;
     Aspetti maggiori ai dieci pianeti<?= $ignota ? '' : ', all\'Ascendente e al Medio Cielo' ?>. Il Sole, Mercurio, Venere e la Luna in transito non ci sono:
     farebbero centinaia di date. Sono chiavi di lettura, non previsioni.
     <a href="<?= e(url('/carta/' . $gettone . '/transiti')) ?>">Il cielo di un giorno solo</a> &middot;
+    <a href="<?= e(url('/carta/' . $gettone . '/effemeride') . '?da=' . $inizio->format('Y-m')) ?>">gli stessi mesi in un grafico</a> &middot;
     <a href="<?= e(url(\App\Archivio\Archivio::indirizzoDi($gettone))) ?>">torna alla carta</a>
   </p>
 </article>

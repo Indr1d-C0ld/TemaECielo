@@ -39,6 +39,8 @@ final class Worker
             'eclissi'   => $this->eclissi($domanda),
             'cicli'     => $this->cicli($domanda),
             'transiti'  => $this->transiti($domanda),
+            'effemeride' => $this->effemeride($domanda),
+            'lunari'    => $this->lunari($domanda),
             default     => throw new RuntimeException('Operazione sconosciuta: ' . (string) ($domanda['operazione'] ?? '')),
         };
     }
@@ -756,6 +758,51 @@ final class Worker
             // Due anni al massimo: la pagina ne chiede uno.
             min((float) $d['jd_a'], $da + 731.0),
         )];
+    }
+
+    /**
+     * L'effemeride grafica: la ricerca sta in Effemeride, qui c'e' il cielo.
+     *
+     * @param array<string,mixed> $d
+     * @return array<string,mixed>
+     */
+    private function effemeride(array $d): array
+    {
+        $da = (float) $d['jd_da'];
+        $elenco = Corpi::elenco();
+
+        return ['ok' => true] + Effemeride::calcola(
+            fn (string $corpo, float $t): float => $this->swe->posizione($t, $elenco[$corpo]['ipl'])['lon'],
+            $da,
+            min((float) $d['jd_a'], $da + 400.0),
+            (int) $d['modulo'],
+            array_map(floatval(...), (array) ($d['bersagli'] ?? [])),
+        );
+    }
+
+    /**
+     * Le rivoluzioni lunari di un periodo: tutti gli istanti in cui la Luna
+     * ripassa su una longitudine, con l'Ascendente di un luogo.
+     *
+     * @param array<string,mixed> $d
+     * @return array<string,mixed>
+     */
+    private function lunari(array $d): array
+    {
+        $da = (float) $d['jd_da'];
+        $bersaglio = (float) $d['longitudine'];
+        $lat = max(-89.99, min(89.99, (float) $d['lat']));
+
+        $fuori = [];
+        foreach ($this->passaggi(
+            fn (float $t): float => self::ridotto($this->swe->posizione($t, Corpi::LUNA)['lon'] - $bersaglio),
+            $da, min((float) $d['jd_a'], $da + 500.0), 1.0,
+        ) as $jd) {
+            // Il sistema di case non cambia l'Ascendente: Porfirio c'e' a ogni latitudine.
+            $fuori[] = ['jd' => $jd, 'asc' => $this->swe->case($jd, $lat, (float) $d['lon'], 'O')['asc']];
+        }
+
+        return ['ok' => true, 'lunari' => $fuori];
     }
 
     /** Un angolo ridotto a [-180, 180). */

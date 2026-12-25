@@ -27,6 +27,8 @@ NASA. Niente è approssimato e niente è inventato.
 | **La lettura** | Due registri affiancati — tradizionale (dignità, signorie, Lilly) e moderno (archetipi, Rudhyar) — montati per rilevanza, non concatenati. La fase lunare di nascita segue in moderno le otto fasi di Rudhyar, di 45° l'una; in tradizionale, e nei dati del cielo, resta quella che si vedeva. |
 | **Il ritratto** | La carta raccontata per intero, «come la scriverebbe un astrologo»: il temperamento classico, il nucleo Sole-Luna-Ascendente, il pianeta che dà il tono, la forma del cielo, il modo di amare e di agire, la direzione. Ogni paragrafo porta i fatti della carta da cui viene. Vedi [Il ritratto](#il-ritratto). |
 | **Sinastria** | Con una persona nuova o con **una qualunque delle carte dell'archivio** — persone, eventi, fondazioni. Rapida segno-contro-segno, o completa carta-contro-carta: aspetti incrociati, sovrapposizione delle case, composita di punti medi, **carta di Davison** — il cielo vero dell'istante a metà fra le due nascite, visto dal punto a metà fra i due luoghi — e quattro punteggi per area. |
+| **Effemeride grafica** | Dodici mesi in un foglio ripiegato a 45, 90 o 30 gradi, sopra la propria carta o per tutti: dove due linee si toccano c'è un aspetto esatto. Vedi [L'effemeride grafica](#leffemeride-grafica). |
+| **Rivoluzione lunare** | La carta del mese in corso e i ritorni della Luna di un anno, per il luogo di nascita o per quello in cui si vive. Vedi [La rivoluzione lunare](#la-rivoluzione-lunare). |
 | **Carte del tempo** | Transiti su data scelta, rivoluzione solare, progressioni secondarie, direzioni di arco solare, profezioni annuali. |
 | **Archivio** | **273 carte** di persone celebri, eventi storici e fondazioni di Stati — 166 persone, 83 eventi, 24 nazioni e istituzioni, dal 1801 al 2022 — calcolate e documentate dalla regia: ognuna con la fonte dei dati e la **classe Rodden** dell'ora, dalla AA dell'atto di nascita alla C dell'ora convenzionale. Si aprono come ogni altra carta. Vedi [L'archivio](#larchivio). |
 | **Il mondo** | L'astrologia mondiale. Gli **ingressi** del Sole nei segni cardinali e le **lunazioni** di un anno qualunque, eretti per una capitale a scelta. Il catalogo delle **eclissi** con serie di Saros, punto di massimo, visibilità dal luogo e i gradi che cadono sulle carte dell'archivio. I **cicli dei pianeti lenti** dal 1800 al 2399, con le congiunzioni triple, le mutazioni di Giove e Saturno e l'**indice ciclico di Barbault** in un grafico affiancato agli eventi storici. Le carte di evento, di fondazione e del mondo hanno una **lettura mondiale**: il Sole è chi governa, la Luna il popolo, e i pianeti sugli angoli vengono per primi. Vedi [Il mondo](#il-mondo). |
@@ -35,7 +37,7 @@ NASA. Niente è approssimato e niente è inventato.
 | **Comunità** | Guestbook con due voti distinti (gradimento e attinenza), moderazione, statistiche pubbliche aggregate. |
 | **Regia** | Pannello per corpus, pagine redazionali, impostazioni, blocchi, registro accessi geolocalizzato offline. Tutte le carte salvate consultabili, e da ognuna una scheda per l'archivio. |
 
-**540 prove di regressione**, che non confrontano i risultati con altri programmi di
+**559 prove di regressione**, che non confrontano i risultati con altri programmi di
 astrologia — potrebbero sbagliare insieme — ma con fatti verificabili: agli equinozi il Sole
 risulta a 0° entro un centesimo di grado, la Stella Polare sta a un'altezza pari alla
 latitudine, a Longyearbyen il Sole non tramonta a giugno, l'equinozio del 2026 cade alle 14:46
@@ -269,6 +271,39 @@ fanno un aspetto maggiore **esatto** ai dieci pianeti, all'Ascendente e al Medio
 Con l'ora ignota mancano Ascendente, Medio Cielo e Luna; con l'ora approssimativa la pagina avverte
 che le date sugli assi si spostano. La ricerca (`src/Astro/Transiti.php`) è provata su un cielo
 inventato, sui tre ingressi pubblicati di Saturno in Ariete e contro le posizioni del motore.
+
+## L'effemeride grafica
+
+![L'effemeride grafica di Victor Hugo per il 2027: i pianeti lenti a colori, i punti della carta come righe orizzontali](docs/immagini/effemeride-grafica.png)
+
+Il tempo va da sinistra a destra, i gradi dall'alto in basso, e lo zodiaco è **ripiegato**: con il
+foglio da 45 gradi congiunzioni, semiquadrati, quadrati, sesquiquadrati e opposizioni cadono tutti
+nello stesso punto. Due linee che si toccano sono un aspetto esatto. Ci sono anche i fogli da 90 e
+da 30 gradi: quest'ultimo raccoglie pure trigoni e sestili.
+
+- **Sopra una carta** (`/carta/{gettone}/effemeride`): i punti natali sono righe orizzontali, e ogni
+  contatto dei pianeti da Giove a Plutone è segnato da un punto e scritto nell'elenco con data e ora.
+- **Per tutti** (`/mondo/effemeride`): un anno qualunque dal 1800 al 2399, con gli incontri dei
+  pianeti lenti fra loro.
+- Sole, Mercurio, Venere e Marte si aggiungono a richiesta, in grigio. La Luna no: farebbe cento giri.
+- I cinque colori sono scelti per ciascuna veste e controllati per chi confonde rosso e verde; ogni
+  linea porta comunque il suo glifo. Per il telefono il foglio è un altro disegno, non lo stesso rimpicciolito.
+
+La ricerca (`src/Astro/Effemeride.php`) è provata su un cielo inventato, sulla congiunzione di Saturno
+e Nettuno del 20 febbraio 2026 e contro il calendario dei transiti: le date in comune coincidono.
+
+## La rivoluzione lunare
+
+![La rivoluzione lunare di Victor Hugo: la lettura breve del mese e la ruota](docs/immagini/rivoluzione-lunare.png)
+
+Ogni 27 giorni e un terzo la Luna torna sul grado che aveva alla nascita. `/carta/{gettone}/lunare`
+mostra la carta di quell'istante per il mese in corso, o per quello di un giorno scelto, con una
+lettura breve — l'Ascendente, la Luna, il Sole, i pianeti vicini agli angoli —, i contatti più
+stretti con la carta natale e i ritorni dei dodici mesi seguenti.
+
+La carta si erge per il luogo di nascita o, scrivendolo, per quello in cui si vive: cambiano
+l'Ascendente e le case. Con l'ora di nascita ignota la pagina dà solo le date, indicative: la Luna
+fa tredici gradi al giorno, e un Ascendente sarebbe inventato.
 
 ## Il ritratto
 
@@ -555,7 +590,7 @@ db/semi/             il corpus interpretativo e le 273 voci dell'archivio, i fra
                      i 78 tarocchi
 deploy/              bootstrap, installazione, conf Apache
 docs/                DESIGN.md (il progetto per esteso), FONTI.md
-tests/               540 prove di regressione in 19 file
+tests/               559 prove di regressione in 20 file
 ```
 
 ---

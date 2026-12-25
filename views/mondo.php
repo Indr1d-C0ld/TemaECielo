@@ -66,6 +66,14 @@ $segno = static fn (float $lon): string => Corpi::segni()[(int) floor(Corpi::nor
     </section>
 
     <section class="mondo-riquadro">
+      <h2><a href="<?= e(url('/mondo/effemeride')) ?>">L'effemeride grafica</a></h2>
+      <p>Un anno di cielo in un foglio: ogni linea &egrave; un pianeta, e dove due linee si toccano c'&egrave; un aspetto
+         esatto. Sotto, le date degli incontri fra i pianeti lenti.</p>
+      <p class="mondo-prossimo"><a href="<?= e(url('/mondo/effemeride?anno=' . $anno)) ?>"><?= e((string) $anno) ?></a>
+        <?php if ($anno < Mondo::ANNO_MAX): ?>&middot; <a href="<?= e(url('/mondo/effemeride?anno=' . ($anno + 1))) ?>"><?= e((string) ($anno + 1)) ?></a><?php endif; ?></p>
+    </section>
+
+    <section class="mondo-riquadro">
       <h2><a href="<?= e(url('/archivio?tipo=nazione')) ?>">Nazioni ed eventi</a></h2>
       <p>Le carte di fondazione degli Stati e quelle degli eventi che hanno fatto la storia, nell'archivio,
          lette con le chiavi mondiali: il Sole &egrave; chi governa, la Luna il popolo.</p>

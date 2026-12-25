@@ -1317,7 +1317,7 @@ details.ciclo summary h2 { display: inline; font-size: 1.15rem; }
 }
 
 /* ── Il calendario dei transiti ─────────────────────────────────────────── */
-.filtri input[type="month"], .filtri input[type="date"] { background: var(--velo); color: var(--testo); border: 1px solid var(--filo);
+.filtri input[type="month"], .filtri input[type="date"], .filtri input[type="number"] { background: var(--velo); color: var(--testo); border: 1px solid var(--filo);
                   padding: 8px 10px; font: inherit; color-scheme: dark; }
 [data-veste="pergamena"] .filtri input { color-scheme: light; }
 .scelta-marte { display: inline-flex; gap: 8px; align-items: center; padding: 8px 4px; }
@@ -1354,4 +1354,53 @@ details.ciclo summary h2 { display: inline; font-size: 1.15rem; }
   .striscia-mesi { position: sticky; top: 0; z-index: 2; background: var(--pannello); padding: 0; }
   .striscia-mesi > span:first-child { display: none; }
   .striscia-dodici i { font-size: .7rem; }
+}
+
+/* ── L'effemeride grafica ───────────────────────────────────────────────── */
+/* I cinque colori dei lenti sono scelti per ciascuna veste e controllati anche
+   per chi confonde rosso e verde; ogni linea porta comunque il suo glifo. */
+:root, [data-veste="notte"] { --eg-giove: #338ced; --eg-saturno: #e76624; --eg-urano: #00a888; --eg-nettuno: #d28e05; --eg-plutone: #e24d8b; }
+[data-veste="pergamena"] { --eg-giove: #257de0; --eg-saturno: #c9501a; --eg-urano: #008f73; --eg-nettuno: #a87400; --eg-plutone: #cf4a80; }
+.eg-giove { color: var(--eg-giove); } .eg-saturno { color: var(--eg-saturno); } .eg-urano { color: var(--eg-urano); }
+.eg-nettuno { color: var(--eg-nettuno); } .eg-plutone { color: var(--eg-plutone); } .eg-veloce { color: var(--attenuato); }
+.effemeride-riquadro { margin: 1.4rem 0 2.2rem; }
+.effemeride-riquadro figcaption { margin-top: .8rem; font-size: .84rem; color: var(--attenuato); }
+.effemeride-chiave { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: .6rem; }
+.effemeride-chiave i { font-style: normal; color: var(--testo); }
+.effemeride { display: block; width: 100%; height: auto; }
+.effemeride-stretta { display: none; }
+.effemeride text { font-family: inherit; fill: var(--attenuato); }
+.eg-scala { font-size: 12.5px; } .effemeride .eg-asse { font-size: 12.5px; fill: var(--testo); }
+.eg-griglia { fill: none; stroke: var(--filo-tenue); stroke-width: 1; }
+.eg-oggi { fill: none; stroke: var(--oro-chiaro); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.eg-natale { fill: none; stroke: var(--testo); stroke-width: 1; opacity: .38; }
+.eg-punto { color: var(--testo); }
+.eg-guida { fill: none; stroke: currentColor; stroke-width: 1; opacity: .5; }
+.effemeride polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.effemeride .eg-veloce polyline { stroke-width: 1; opacity: .75; }
+.eg-alone { fill: var(--pannello); }
+.eg-incrocio { fill: currentColor; stroke: var(--pannello); stroke-width: 1.5; }
+.effemeride-date { columns: 2; column-gap: 2.4rem; margin: 1rem 0 2rem; }
+.effemeride-date > div { break-inside: avoid; margin-bottom: 1.1rem; }
+.effemeride-date dt { color: var(--oro-chiaro); border-bottom: 1px solid var(--filo-tenue); padding-bottom: 3px; margin-bottom: 3px; }
+.effemeride-date dt::first-letter { text-transform: uppercase; }
+.effemeride-date dd { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .6rem; margin: 0; padding: 3px 0; }
+.effemeride-date .num { text-align: right; }
+
+/* ── La rivoluzione lunare ──────────────────────────────────────────────── */
+.lunare-modulo .cerca { min-width: 15rem; flex: 1; }
+.lunare-modulo .cerca input { width: 100%; }
+.voce h3 { margin: 0 0 .4rem; font-size: 1rem; font-weight: 400; color: var(--oro-chiaro); }
+.riga-attuale td { background: var(--velo); }
+
+@media (max-width: 720px) {
+  .effemeride-riquadro { margin-inline: -14px; }
+  .effemeride-riquadro figcaption { margin-inline: 14px; }
+  .effemeride-larga { display: none; }
+  .effemeride-stretta { display: block; }
+  .effemeride-date { columns: 1; }
+}
+@media print {
+  :root, [data-veste] { --eg-giove: #1f66b8; --eg-saturno: #a8410f; --eg-urano: #00755e; --eg-nettuno: #875d00; --eg-plutone: #ad3767; }
+  .effemeride-larga { display: block; } .effemeride-stretta { display: none; }
 }

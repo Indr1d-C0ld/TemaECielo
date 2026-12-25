@@ -12,8 +12,10 @@ use App\Controllers\ApiController;
 use App\Controllers\CalcolaController;
 use App\Controllers\CieloController;
 use App\Controllers\DerivateController;
+use App\Controllers\EffemerideController;
 use App\Controllers\GuestbookController;
 use App\Controllers\HomeController;
+use App\Controllers\LunareController;
 use App\Controllers\SinastriaController;
 use App\Controllers\StatisticheController;
 use App\Controllers\PagineController;
@@ -41,6 +43,8 @@ $router->post('/carta/{gettone}/sinastria', [SinastriaController::class, 'calcol
 $router->get('/carta/{gettone}/transiti',   [SinastriaController::class, 'transiti']);
 $router->get('/carta/{gettone}/calendario',   [TransitiController::class, 'pagina']);
 $router->get('/carta/{gettone}/transiti.ics', [TransitiController::class, 'file']);
+$router->get('/carta/{gettone}/effemeride',   [EffemerideController::class, 'carta']);
+$router->get('/carta/{gettone}/lunare',       [LunareController::class, 'pagina']);
 $router->get('/carta/{gettone}/derivate',   [DerivateController::class, 'pagina']);
 $router->get('/cielo',      [CieloController::class, 'cielo']);
 $router->get('/cielo/volta.svg', [CieloController::class, 'volta']);
@@ -70,6 +74,7 @@ $router->get('/mondo',          [MondoController::class, 'indice']);
 $router->get('/mondo/anno',     [MondoController::class, 'anno']);
 $router->get('/mondo/eclissi',  [MondoController::class, 'eclissi']);
 $router->get('/mondo/cicli',    [MondoController::class, 'cicli']);
+$router->get('/mondo/effemeride', [EffemerideController::class, 'mondo']);
 $router->get('/mondo/carta',    [MondoController::class, 'carta']);
 
 // I tarocchi: la carta del giorno, il mazzo, la scheda di ogni carta.

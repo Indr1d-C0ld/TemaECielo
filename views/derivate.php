@@ -220,5 +220,6 @@ $chi = $primo['nome'] !== '' ? $primo['nome'] : 'questa carta';
     </div>
   <?php endif; ?>
 
+  <p class="nota-piccola"><a href="<?= e(url('/carta/' . $gettone . '/lunare')) ?>">Rivoluzione lunare</a>: la stessa idea, mese per mese.</p>
   <p class="nota-piccola"><a href="<?= e(url(\App\Archivio\Archivio::indirizzoDi($gettone))) ?>">&larr; torna alla carta</a></p>
 </article>

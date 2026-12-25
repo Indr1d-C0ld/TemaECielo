@@ -143,6 +143,29 @@ final class Motore
     }
 
     /**
+     * L'effemeride grafica di un periodo sopra una carta. Quella del cielo di
+     * tutti, senza punti natali, passa da mondo() e si conserva.
+     *
+     * @param array<string,mixed> $dati
+     * @return array<string,mixed>
+     */
+    public function effemeride(array $dati): array
+    {
+        return $this->invoca(['operazione' => 'effemeride'] + $dati);
+    }
+
+    /**
+     * Tutti i ritorni della Luna sul suo grado natale, in un periodo.
+     *
+     * @param array<string,mixed> $dati
+     * @return array<string,mixed>
+     */
+    public function lunari(array $dati): array
+    {
+        return $this->invoca(['operazione' => 'lunari'] + $dati);
+    }
+
+    /**
      * I calcoli dell'astrologia mondiale: l'anno (ingressi e lunazioni), le
      * eclissi, i cicli dei lenti.
      *
@@ -151,7 +174,7 @@ final class Motore
      * file JSON sotto storage/cache/mondo, uno per domanda. La versione entra
      * nella chiave come per le carte: alzarla rifa' tutto.
      *
-     * @param 'anno'|'eclissi'|'cicli'|'posizioni' $operazione
+     * @param 'anno'|'eclissi'|'cicli'|'posizioni'|'effemeride' $operazione
      * Con `$conserva` falso il risultato si calcola e non si scrive: e' il caso
      * dei luoghi scritti a mano, che sono centinaia di migliaia. Tenerne uno
      * per file permetterebbe a chiunque di riempire il disco un luogo alla

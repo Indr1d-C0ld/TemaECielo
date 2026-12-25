@@ -604,6 +604,8 @@ $occhiello = match ($scheda['tipo'] ?? '') {
     <div class="azioni">
       <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/transiti')) ?>">Il cielo di oggi sopra questa carta</a>
       <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/calendario')) ?>">Calendario dei transiti, dodici mesi</a>
+      <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/effemeride')) ?>">Effemeride grafica</a>
+      <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/lunare')) ?>">Rivoluzione lunare, il mese in corso</a>
       <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/sinastria')) ?>">Confronta con un'altra carta, anche dell'archivio</a>
       <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/derivate')) ?>">Le carte del tempo</a>
     </div>
