@@ -71,6 +71,8 @@ final class Montatore
 
         $usatePerCorpo = [];
         $etichetteViste = [];
+        /** @var array<string,string> tipo di aspetto → titolo della prima voce che l'ha spiegato */
+        $aspettiSpiegati = [];
         $totaleScritte = 0;
         $totaleComposte = 0;
 
@@ -108,6 +110,8 @@ final class Montatore
                         continue 2;
                     }
                 }
+
+                $v = $this->aspettoGiaSpiegato($v, $aspettiSpiegati);
 
                 foreach ($v->soggetti as $c) {
                     $usatePerCorpo[$c] = ($usatePerCorpo[$c] ?? 0) + 1;
@@ -474,6 +478,42 @@ final class Montatore
         }
 
         return $fuori;
+    }
+
+    /**
+     * Il secondo aspetto dello stesso tipo non ripete la spiegazione.
+     *
+     * Un aspetto composto e' fatto da «chi», «con chi» e una frase uguale per
+     * tutti i trigoni, o per tutti i quadrati: letta due volte di fila — Venere e
+     * poi Plutone in accordo con l'Ascendente — sembrava un errore di stampa. La
+     * prima voce spiega, le altre dicono chi e' in gioco e rimandano a quella.
+     *
+     * @param array<string,string> $spiegati
+     */
+    private function aspettoGiaSpiegato(Voce $v, array &$spiegati): Voce
+    {
+        if ($v->ambito !== 'aspetto' || $v->fonte !== 'composto' || count($v->soggetti) !== 2) {
+            return $v;
+        }
+
+        $tipo = (string) substr((string) strrchr($v->chiave, '.'), 1);
+        if (!isset($spiegati[$tipo])) {
+            $spiegati[$tipo] = $v->titolo;
+
+            return $v;
+        }
+
+        $a = $this->corpus->trova('pianeta', $v->soggetti[0]);
+        $b = $this->corpus->trova('pianeta', $v->soggetti[1]);
+        if ($a === null || $b === null) {
+            return $v;
+        }
+
+        return Voce::nuova(
+            $v->ambito, $v->chiave, $v->titolo,
+            sprintf('Qui si legano %s e %s. Il modo è lo stesso descritto per «%s».', $a['titolo'], $b['titolo'], $spiegati[$tipo]),
+            $v->rilevanza, $v->fonte, $v->etichette, $v->soggetti,
+        )->con($v->rilevanza, $v->perche);
     }
 
     /** @param array<string,int> $usate */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Corpus;
 
 use App\Astro\Corpi;
+use App\Astro\Dignita;
 
 /**
  * Il ritratto: la carta raccontata come la racconterebbe un astrologo.
@@ -227,10 +228,15 @@ final class Ritratto
             $angoli = ['all\'Ascendente' => $asc, 'al Medio Cielo' => $mc,
                        'al Discendente' => Corpi::norma($asc + 180), 'al Fondo Cielo' => Corpi::norma($mc + 180)];
         }
+        // Il signore dell'Ascendente e' uno, quello tradizionale: lo stesso della
+        // lettura e delle tavole. Il reggente moderno (Plutone per lo Scorpione)
+        // pesa uguale ma si chiama col suo nome: prima la pagina presentava due
+        // «signori dell'Ascendente» diversi a poche righe di distanza.
         $signoriAsc = [];
         if ($angoli !== [] && isset($tema['punti']['asc']['segno'])) {
             $s = $segni[(int) $tema['punti']['asc']['segno']];
-            $signoriAsc = array_unique([(string) $s['domicilio'], (string) $s['domicilio_moderno']]);
+            $signoriAsc = [(string) $s['domicilio'] => 'signore dell\'Ascendente']
+                + [(string) $s['domicilio_moderno'] => 'reggente moderno dell\'Ascendente'];
         }
         $signoreSole = isset($tema['corpi']['sole']['segno'])
             ? (string) $segni[(int) $tema['corpi']['sole']['segno']]['domicilio'] : '';
@@ -249,7 +255,7 @@ final class Ritratto
             if (!is_array($c)) {
                 continue;
             }
-            $punti = 0.5 * (float) ($c['punteggio_totale'] ?? 0);
+            $punti = 0.5 * Dignita::peso($c);
             $perche = [];
             foreach ((array) ($c['dignita']['voci'] ?? []) as $v) {
                 if (in_array($v['tipo'] ?? '', ['domicilio', 'esaltazione'], true)) {
@@ -263,9 +269,9 @@ final class Ritratto
                     break;
                 }
             }
-            if (in_array($k, $signoriAsc, true)) {
+            if (isset($signoriAsc[$k])) {
                 $punti += 6;
-                $perche[] = 'signore dell\'Ascendente';
+                $perche[] = $signoriAsc[$k];
             }
             if ($k === $signoreSole && $k !== 'sole') {
                 $punti += 3;

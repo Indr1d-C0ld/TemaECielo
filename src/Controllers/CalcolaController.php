@@ -314,6 +314,14 @@ final class CalcolaController
             ]), 500);
         }
 
+        // Le dignita' si rifanno qui, dalle posizioni salvate: una carta fatta
+        // l'anno scorso segue la tavola di oggi, e la riga nel database non cambia.
+        $tema['corpi'] = \App\Astro\Dignita::giudica(
+            (array) $tema['corpi'],
+            (bool) ($tema['carta']['diurna'] ?? true),
+            ($tema['carta']['ora_ignota'] ?? false) === true,
+        );
+
         $scheda = \App\Archivio\Archivio::perCalcolo((int) $riga['id']);
         $pubblica = $scheda !== null && (int) $scheda['pubblicata'] === 1;
         // Protetta anche da bozza: la cancellazione resta alla regia.

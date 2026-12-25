@@ -476,7 +476,7 @@ final class Giudizio
                 'vel'        => (float) $c['vel_lon'],
                 'retrogrado' => (bool) ($c['retrogrado'] ?? ((float) $c['vel_lon'] < 0)),
                 'sole'       => $c['condizione']['relazione_sole'] ?? null,
-                'punteggio'  => (int) ($c['punteggio_totale'] ?? 0),
+                'punteggio'  => \App\Astro\Dignita::peso($c),
             ];
         }
 

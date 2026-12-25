@@ -20,7 +20,7 @@ NASA. Niente è approssimato e niente è inventato.
 | | |
 |---|---|
 | **Tema natale** | 10 pianeti più Chirone, Lilith, Nodi, Vertex, Parte di Fortuna e i quattro asteroidi maggiori. Undici sistemi di case. I cinque aspetti maggiori, con applicativo/separativo (il motore sa calcolare anche i minori, ma le pagine non li mostrano). Dignità essenziali e accidentali col punteggio di Lilly. Paralleli e contro-paralleli di declinazione, antiscia e contrantiscia, in una tabella propria. Configurazioni. |
-| **La ruota** | SVG generato dal server: funziona senza JavaScript, si stampa nitida, si scarica come file unico. Anti-collisione dei glifi con linea guida al grado vero. |
+| **La ruota** | SVG generato dal server: funziona senza JavaScript, si stampa nitida, si scarica come file unico. Anti-collisione dei glifi con linea guida al grado vero. Sul telefono se ne disegna una apposta, con meno corpi e scritte grandi. |
 | **La volta celeste** | Il cielo *vero* di quell'istante: le 3.229 stelle fino alla magnitudine 5,6 — tutte quelle che un occhio vede sotto un buon cielo — scelte fra le 8.872 del catalogo e disegnate se stanno sopra l'orizzonte, 88 costellazioni, eclittica, pianeti, la Luna nella fase e nell'inclinazione giuste, e il colore del cielo che segue l'altezza del Sole. |
 | **Il cielo, da dove e quando vuoi** | La volta si ingrandisce fino a dodici volte e si sposta — rotella, trascinamento, pizzico, tastiera — agendo sul `viewBox` dell'SVG: nessuna richiesta al server, e ingrandire mostra davvero più dettaglio invece di sgranare. Luogo a scelta fra 287.039, dalla ricerca per nome o dalla mappa; data e ora dal 1800 al 2399, con salti di dieci minuti, un'ora, un giorno. Ogni cielo ha un indirizzo proprio, che si salva e si manda. |
 | **La lettura** | Due registri affiancati — tradizionale (dignità, signorie, Lilly) e moderno (archetipi, Rudhyar) — montati per rilevanza, non concatenati. La fase lunare di nascita segue in moderno le otto fasi di Rudhyar, di 45° l'una; in tradizionale, e nei dati del cielo, resta quella che si vedeva. |
@@ -34,7 +34,7 @@ NASA. Niente è approssimato e niente è inventato.
 | **Comunità** | Guestbook con due voti distinti (gradimento e attinenza), moderazione, statistiche pubbliche aggregate. |
 | **Regia** | Pannello per corpus, pagine redazionali, impostazioni, blocchi, registro accessi geolocalizzato offline. Tutte le carte salvate consultabili, e da ognuna una scheda per l'archivio. |
 
-**506 prove di regressione**, che non confrontano i risultati con altri programmi di
+**523 prove di regressione**, che non confrontano i risultati con altri programmi di
 astrologia — potrebbero sbagliare insieme — ma con fatti verificabili: agli equinozi il Sole
 risulta a 0° entro un centesimo di grado, la Stella Polare sta a un'altezza pari alla
 latitudine, a Longyearbyen il Sole non tramonta a giugno, l'equinozio del 2026 cade alle 14:46
@@ -222,6 +222,32 @@ così nessuno può riempire il disco un luogo alla volta.
 
 ---
 
+## La pagina della carta
+
+![La carta di Victor Hugo su un computer: la ruota a sinistra, la sintesi a destra](docs/immagini/carta-computer.png)
+
+Chi apre una carta vede subito il disegno e, accanto, **la carta in sintesi**: Sole, Luna,
+Ascendente e il suo signore, il pianeta che dà il tono, il più forte per dignità, la fase della
+Luna e i tre aspetti più stretti. Sotto c'è un **indice che resta in cima** mentre si scorre; poi
+il ritratto e la lettura; in fondo **le tavole**, che si aprono e si chiudono una per una. Senza
+JavaScript funziona lo stesso: le tavole sono `<details>`. In stampa ci sono tutte.
+
+<img src="docs/immagini/carta-telefono.png" alt="La stessa carta su un telefono: la ruota tascabile" width="300">
+
+Sul telefono la ruota è un altro disegno: i dieci pianeti e il Nodo Nord, il grado intero, e
+nessuna scritta sotto gli undici pixel. Quella completa si scarica.
+
+**Dignità e punteggi.** La tavola di Lilly si vede tutta, voce per voce con i suoi punti, per i
+sette pianeti della tradizione; la somma è quella scritta. Non si contano gli aspetti esatti né le
+stelle fisse. Moto diretto, distanza dal Sole, oriente e luce della Luna entrano nel totale, ma non
+nella scelta del pianeta che dà il tono né nel giudizio dell'oraria: descrivono lo stato normale di
+un pianeta, non che cosa lo distingue. I punteggi si rifanno a ogni lettura dalle posizioni
+salvate, quindi anche le carte vecchie seguono la tavola di oggi e il database non cambia.
+
+**Un signore dell'Ascendente solo.** È quello tradizionale, dappertutto: nella sintesi, nel
+ritratto e nella lettura. Quando ce n'è uno moderno diverso (Plutone per lo Scorpione, Urano per
+l'Acquario, Nettuno per i Pesci) è nominato come *reggente moderno*.
+
 ## Il ritratto
 
 Sotto ogni carta di persona, prima della lettura voce per voce, il **ritratto** racconta la carta
@@ -231,7 +257,7 @@ per intero, in sette paragrafi composti dai fatti del cielo:
 |---|---|
 | **Il temperamento** | l'elemento che prevale (collerico, sanguigno, melanconico, flemmatico, o misto), la modalità che prevale, e l'elemento quasi assente se ce n'è uno |
 | **Il nucleo** | il dialogo fra Sole e Luna secondo i loro elementi, e l'Ascendente |
-| **Il pianeta che dà il tono** | il dominante, scelto sommando dignità, vicinanza a un angolo, signoria sull'Ascendente e sul segno del Sole, aspetti stretti — e la pagina dice quali criteri hanno pesato |
+| **Il pianeta che dà il tono** | il dominante, scelto sommando dignità, vicinanza a un angolo, signoria sull'Ascendente (con il reggente moderno chiamato col suo nome) e sul segno del Sole, aspetti stretti — e la pagina dice quali criteri hanno pesato |
 | **La forma del cielo** | la figura di Marc Edmund Jones (secchio, ciotola, locomotiva…), gli emisferi pieni, le configurazioni (T-quadrata, gran trigono, yod, stellium…) |
 | **Amare e agire** | l'elemento di Venere e quello di Marte |
 | **La direzione** | l'elemento del Medio Cielo |
@@ -507,7 +533,7 @@ db/semi/             il corpus interpretativo e le 273 voci dell'archivio, i fra
                      i 78 tarocchi
 deploy/              bootstrap, installazione, conf Apache
 docs/                DESIGN.md (il progetto per esteso), FONTI.md
-tests/               506 prove di regressione in 17 file
+tests/               523 prove di regressione in 18 file
 ```
 
 ---

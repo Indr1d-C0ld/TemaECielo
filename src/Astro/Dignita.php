@@ -20,6 +20,15 @@ final class Dignita
     private const SOTTO_RAGGI = 17.0;
 
     /**
+     * Le voci della tavola di Lilly che descrivono lo stato NORMALE di un
+     * pianeta — diretto, libero dal Sole — o una sfumatura di posizione. Nel
+     * totale ci vanno, perche' la tavola e' quella; ma non dicono che un pianeta
+     * si distingue dagli altri, e chi cerca questo (il pianeta che da' il tono,
+     * il malefico debilitato dell'oraria) le lascia fuori con peso().
+     */
+    private const ORDINARIE = ['diretto', 'libero', 'orientale', 'occidentale', 'luce'];
+
+    /**
      * Dignita' essenziali di un corpo, con punteggio.
      *
      * @return array<string,mixed>
@@ -107,6 +116,9 @@ final class Dignita
     {
         $voci      = [];
         $punteggio = 0;
+        // Moto diretto, distanza dal Sole e oriente si contano per i sette della
+        // tradizione: Lilly gli altri tre non li conosceva.
+        $antico    = in_array($chiave, Corpi::sette(), true);
 
         if ($casa !== null) {
             if (in_array($casa, [1, 10], true)) {
@@ -140,6 +152,9 @@ final class Dignita
             if ($corpo['retrogrado']) {
                 $voci[] = ['tipo' => 'retrogrado', 'nome' => 'Retrogrado', 'punti' => -5];
                 $punteggio -= 5;
+            } elseif ($antico) {
+                $voci[] = ['tipo' => 'diretto', 'nome' => 'Diretto', 'punti' => 4];
+                $punteggio += 4;
             }
             if ($corpo['stazionario']) {
                 $voci[] = ['tipo' => 'stazionario', 'nome' => 'Stazionario', 'punti' => 0];
@@ -174,17 +189,33 @@ final class Dignita
                 $relazioneSole = 'sotto_raggi';
                 $voci[] = ['tipo' => 'sotto_raggi', 'nome' => 'Sotto i raggi del Sole', 'punti' => -4];
                 $punteggio -= 4;
+            } elseif ($antico) {
+                $voci[] = ['tipo' => 'libero', 'nome' => 'Libero dai raggi del Sole', 'punti' => 5];
+                $punteggio += 5;
             }
 
             // Orientale = sorge prima del Sole. Si decide dal segno della
             // differenza di longitudine ridotta a [-180, 180).
             $scarto = Corpi::norma((float) $corpo['lon'] - (float) $sole['lon']);
             $orientale = $scarto > 180.0;
-            $voci[] = [
-                'tipo'  => $orientale ? 'orientale' : 'occidentale',
-                'nome'  => $orientale ? 'Orientale (sorge prima del Sole)' : 'Occidentale (tramonta dopo il Sole)',
-                'punti' => 0,
-            ];
+            if ($chiave === 'luna') {
+                // Per la Luna conta la luce: occidentale vuol dire crescente.
+                $punti  = $orientale ? -2 : 2;
+                $voci[] = ['tipo' => 'luce', 'nome' => $orientale ? 'In luce calante' : 'In luce crescente', 'punti' => $punti];
+            } else {
+                // I tre superiori sono forti a oriente, Venere e Mercurio a occidente.
+                $punti = match (true) {
+                    in_array($chiave, ['saturno', 'giove', 'marte'], true) => $orientale ? 2 : -2,
+                    in_array($chiave, ['venere', 'mercurio'], true)        => $orientale ? -2 : 2,
+                    default => 0,
+                };
+                $voci[] = [
+                    'tipo'  => $orientale ? 'orientale' : 'occidentale',
+                    'nome'  => $orientale ? 'Orientale (sorge prima del Sole)' : 'Occidentale (tramonta dopo il Sole)',
+                    'punti' => $punti,
+                ];
+            }
+            $punteggio += $punti;
         }
 
         return [
@@ -192,6 +223,57 @@ final class Dignita
             'punteggio'      => $punteggio,
             'relazione_sole' => $relazioneSole,
         ];
+    }
+
+    /**
+     * Quanto un pianeta si distingue: il totale senza le voci ordinarie.
+     *
+     * @param array<string,mixed> $corpo un corpo della carta, gia' giudicato
+     */
+    public static function peso(array $corpo): int
+    {
+        $peso = (int) ($corpo['punteggio_totale'] ?? 0);
+        foreach ((array) ($corpo['condizione']['voci'] ?? []) as $v) {
+            if (in_array($v['tipo'] ?? '', self::ORDINARIE, true)) {
+                $peso -= (int) $v['punti'];
+            }
+        }
+
+        return $peso;
+    }
+
+    /**
+     * Le dignita' di tutti i corpi di una carta.
+     *
+     * Le chiama il motore quando compone la carta e la pagina quando ne rilegge
+     * una salvata: cosi' anche le carte vecchie seguono la tavola di oggi, senza
+     * ricalcolare il cielo e senza toccare quello che c'e' nel database.
+     *
+     * @param array<string,array<string,mixed>> $corpi
+     * @return array<string,array<string,mixed>>
+     */
+    public static function giudica(array $corpi, bool $diurna, bool $oraIgnota): array
+    {
+        foreach (Corpi::dieci() as $chiave) {
+            if (!isset($corpi[$chiave])) {
+                continue;
+            }
+            $c = $corpi[$chiave];
+            $c['dignita'] = self::essenziali($chiave, (float) $c['lon'], $diurna);
+            $c['condizione'] = self::accidentali(
+                $chiave,
+                $c + ['stazionario' => false],
+                // Nella carta solare il Sole sta sempre in prima casa: senza
+                // questa riga prendeva +5 «angolare» su ogni carta a ora ignota.
+                $oraIgnota ? null : (int) $c['casa'],
+                $corpi['sole'] ?? null,
+                self::velocitaMedia($chiave),
+            );
+            $c['punteggio_totale'] = $c['dignita']['punteggio'] + $c['condizione']['punteggio'];
+            $corpi[$chiave] = $c;
+        }
+
+        return $corpi;
     }
 
     public static function termine(int $iSegno, float $grado): string

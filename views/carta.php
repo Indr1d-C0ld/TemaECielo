@@ -2,9 +2,9 @@
 /**
  * Il risultato.
  *
- * In F2 la ruota disegnata non c'e' ancora — arriva con F3 — ma i dati ci sono
- * tutti, e si leggono in tabella. Meglio una pagina completa senza disegno che
- * un disegno senza dati.
+ * L'ordine e' quello di chi apre la carta: prima il disegno e la sintesi, che si
+ * vedono senza scorrere; poi un indice che resta in cima; poi le parole; in fondo
+ * le tavole, richiudibili, per chi vuole i numeri.
  *
  * @var array<string,mixed> $soggetto
  * @var array<string,mixed> $tema
@@ -44,46 +44,17 @@ $occhiello = match ($scheda['tipo'] ?? '') {
   <h1><?= e($scheda !== null ? (string) $scheda['nome'] : ($soggetto['nome'] !== '' ? $soggetto['nome'] : 'Carta anonima')) ?></h1>
   <div class="filetto"><i></i><span>&#10022;</span><i></i></div>
 
-  <?php if ($scheda !== null): ?>
-    <div class="scheda-archivio">
-      <?php if (trim((string) $scheda['nota']) !== ''): ?>
-        <div class="prosa"><?= \App\Support\Markdown::rendi((string) $scheda['nota']) ?></div>
-      <?php endif; ?>
-      <p class="scheda-fonte">
-        <span class="bollino rodden-<?= e(strtolower((string) $scheda['rodden'])) ?>"
-              title="<?= e(\App\Archivio\Archivio::RODDEN[$scheda['rodden']][1] ?? '') ?>">Rodden <?= e((string) $scheda['rodden']) ?></span>
-        <?= e(\App\Archivio\Archivio::RODDEN[$scheda['rodden']][0] ?? '') ?>
-        <?php if ((string) $scheda['fonte'] !== ''): ?>&middot; <?= e((string) $scheda['fonte']) ?><?php endif; ?>
-        <?php if ((string) $scheda['url_fonte'] !== ''): ?>
-          &middot; <a href="<?= e((string) $scheda['url_fonte']) ?>" rel="noopener noreferrer nofollow">fonte</a>
-        <?php endif; ?>
-      </p>
-      <?php if (in_array($scheda['rodden'], ['C', 'DD'], true)): ?>
-        <p class="tenue piccolo">Con un'ora incerta, Ascendente, Medio Cielo e case vanno presi con cautela; i pianeti nei segni no.</p>
-      <?php endif; ?>
-    </div>
-  <?php endif; ?>
+  <p class="carta-quando">
+    <?= e(date('j/n/Y', strtotime((string) $soggetto['data_nascita']))) ?>,
+    <?= $soggetto['ora_nascita'] !== null
+        ? 'ore ' . e(substr((string) $soggetto['ora_nascita'], 0, 5)) . (($soggetto['precisione_ora'] ?? '') === 'approssimativa' ? ' circa' : '')
+        : 'ora ignota' ?>
+    &middot; <?= e($soggetto['luogo_nome']) ?>
+  </p>
+
   <?php if (\App\Auth\Auth::amministratore()): ?>
     <p class="nota-piccola"><a href="<?= e(url('/admin/carte/' . $gettone)) ?>"><?= $scheda !== null ? 'Modifica la scheda d\'archivio' : 'Metti questa carta nell\'archivio' ?></a></p>
   <?php endif; ?>
-
-  <dl class="anagrafe">
-    <div><dt>Data</dt><dd><?= e(date('j/n/Y', strtotime((string) $soggetto['data_nascita']))) ?></dd></div>
-    <div><dt>Ora locale</dt><dd>
-      <?= $soggetto['ora_nascita'] !== null ? e(substr((string) $soggetto['ora_nascita'], 0, 5)) : 'ignota' ?>
-      <?php if (($soggetto['precisione_ora'] ?? '') === 'approssimativa'): ?><span class="tenue">circa</span><?php endif; ?>
-      <?php if ($soggetto['ora_nascita'] !== null): ?>
-        <span class="tenue"><?= e($offsetTesto) ?></span>
-      <?php endif; ?>
-    </dd></div>
-    <div><dt>Luogo</dt><dd><?= e($soggetto['luogo_nome']) ?></dd></div>
-    <div><dt>Coordinate</dt><dd class="num"><?= e(number_format(abs((float) $soggetto['lat']), 4, ',', '')) ?>&deg;
-      <?= (float) $soggetto['lat'] >= 0 ? 'N' : 'S' ?>
-      <?= e(number_format(abs((float) $soggetto['lon']), 4, ',', '')) ?>&deg;
-      <?= (float) $soggetto['lon'] >= 0 ? 'E' : 'O' ?></dd></div>
-    <div><dt>Fuso</dt><dd><?= e($soggetto['fuso']) ?></dd></div>
-    <div><dt>Case</dt><dd><?= e((string) $tema['carta']['sistema_nome']) ?></dd></div>
-  </dl>
 
   <?php if ($ignota): ?>
     <p class="lampo lampo-attento">
@@ -133,6 +104,84 @@ $occhiello = match ($scheda['tipo'] ?? '') {
     </p>
   <?php endif; ?>
 
+  <div class="colpo-d-occhio" id="carta">
+  <figure class="ruota-riquadro">
+    <?= (new \App\Grafica\RuotaTema($tema))->disegna() ?>
+    <?= (new \App\Grafica\RuotaTema($tema, tascabile: true))->disegna() ?>
+    <figcaption>
+      <span class="solo-largo">Ascendente a sinistra, case in senso antiorario. Il glifo di un pianeta pu&ograve;
+      essere spostato per far posto ai vicini: la linea sottile che lo unisce alla tacca dice il grado vero.</span>
+      <span class="solo-stretto">Sul telefono la ruota mostra i dieci pianeti e il Nodo Nord, con il grado intero:
+      i primi e gli altri punti sono in <a href="#posizioni">Posizioni</a>.</span>
+      <a href="<?= e(url('/carta/' . $gettone . '/ruota.svg')) ?>" download>Scarica la ruota completa</a>.
+    </figcaption>
+  </figure>
+  <aside class="sintesi" aria-labelledby="sintesi-titolo">
+    <h2 id="sintesi-titolo">In sintesi</h2>
+    <dl>
+      <?php foreach (\App\Corpus\Sintesi::monta($tema) as $v): ?>
+        <div<?= $v['corpo'] !== '' ? ' data-corpo="' . e($v['corpo']) . '"' : '' ?>>
+          <dt><?= e($v['eti']) ?></dt>
+          <dd><?= $v['glifo'] !== '' ? glifo($v['glifo']) . ' ' : '' ?><?= e($v['valore']) ?>
+            <?php if ($v['nota'] !== ''): ?><small><?= e($v['nota']) ?></small><?php endif; ?></dd>
+        </div>
+      <?php endforeach; ?>
+    </dl>
+  </aside>
+  </div>
+
+  <nav class="indice-carta" aria-label="Indice della carta">
+    <ul>
+      <li><a href="#carta">Ruota</a></li>
+      <?php if (($ritratto ?? null) !== null && count($ritratto['sezioni']) > 1): ?><li><a href="#ritratto">Ritratto</a></li><?php endif; ?>
+      <?php if ((($lettura ?? null) !== null && $lettura['sezioni'] !== []) || ($mondana ?? null) !== null): ?><li><a href="#lettura">Lettura</a></li><?php endif; ?>
+      <li><a href="#cielo">Cielo</a></li>
+      <li><a href="#posizioni">Posizioni</a></li>
+      <li><a href="#dignita">Dignit&agrave;</a></li>
+      <li><a href="#aspetti">Aspetti</a></li>
+      <li><a href="#bilanci">Bilanci</a></li>
+      <li><a href="#altre-carte">Altre carte</a></li>
+    </ul>
+  </nav>
+
+  <?php if ($scheda !== null): ?>
+    <div class="scheda-archivio">
+      <?php if (trim((string) $scheda['nota']) !== ''): ?>
+        <div class="prosa"><?= \App\Support\Markdown::rendi((string) $scheda['nota']) ?></div>
+      <?php endif; ?>
+      <p class="scheda-fonte">
+        <span class="bollino rodden-<?= e(strtolower((string) $scheda['rodden'])) ?>"
+              title="<?= e(\App\Archivio\Archivio::RODDEN[$scheda['rodden']][1] ?? '') ?>">Rodden <?= e((string) $scheda['rodden']) ?></span>
+        <?= e(\App\Archivio\Archivio::RODDEN[$scheda['rodden']][0] ?? '') ?>
+        <?php if ((string) $scheda['fonte'] !== ''): ?>&middot; <?= e((string) $scheda['fonte']) ?><?php endif; ?>
+        <?php if ((string) $scheda['url_fonte'] !== ''): ?>
+          &middot; <a href="<?= e((string) $scheda['url_fonte']) ?>" rel="noopener noreferrer nofollow">fonte</a>
+        <?php endif; ?>
+      </p>
+      <?php if (in_array($scheda['rodden'], ['C', 'DD'], true)): ?>
+        <p class="tenue piccolo">Con un'ora incerta, Ascendente, Medio Cielo e case vanno presi con cautela; i pianeti nei segni no.</p>
+      <?php endif; ?>
+    </div>
+  <?php endif; ?>
+
+  <dl class="anagrafe">
+    <div><dt>Data</dt><dd><?= e(date('j/n/Y', strtotime((string) $soggetto['data_nascita']))) ?></dd></div>
+    <div><dt>Ora locale</dt><dd>
+      <?= $soggetto['ora_nascita'] !== null ? e(substr((string) $soggetto['ora_nascita'], 0, 5)) : 'ignota' ?>
+      <?php if (($soggetto['precisione_ora'] ?? '') === 'approssimativa'): ?><span class="tenue">circa</span><?php endif; ?>
+      <?php if ($soggetto['ora_nascita'] !== null): ?>
+        <span class="tenue"><?= e($offsetTesto) ?></span>
+      <?php endif; ?>
+    </dd></div>
+    <div><dt>Luogo</dt><dd><?= e($soggetto['luogo_nome']) ?></dd></div>
+    <div><dt>Coordinate</dt><dd class="num"><?= e(number_format(abs((float) $soggetto['lat']), 4, ',', '')) ?>&deg;
+      <?= (float) $soggetto['lat'] >= 0 ? 'N' : 'S' ?>
+      <?= e(number_format(abs((float) $soggetto['lon']), 4, ',', '')) ?>&deg;
+      <?= (float) $soggetto['lon'] >= 0 ? 'E' : 'O' ?></dd></div>
+    <div><dt>Fuso</dt><dd><?= e($soggetto['fuso']) ?></dd></div>
+    <div><dt>Case</dt><dd><?= e((string) $tema['carta']['sistema_nome']) ?></dd></div>
+  </dl>
+
   <?php if (($ritratto ?? null) !== null && count($ritratto['sezioni']) > 1): ?>
     <section class="ritratto" id="ritratto">
       <h2>Il ritratto</h2>
@@ -152,11 +201,11 @@ $occhiello = match ($scheda['tipo'] ?? '') {
   <?php endif; ?>
 
   <?php if (($lettura ?? null) !== null && $lettura['sezioni'] !== []): ?>
-    <section class="lettura">
+    <section class="lettura" id="lettura">
       <h2>La lettura</h2>
       <div class="linguette" role="tablist" aria-label="Registro interpretativo">
         <?php foreach (['tradizionale' => 'Tradizionale', 'moderno' => 'Moderna'] as $reg => $eti): ?>
-          <a class="linguetta" role="tab" href="<?= e(url($indirizzo . '?registro=' . $reg)) ?>"
+          <a class="linguetta" role="tab" href="<?= e(url($indirizzo . '?registro=' . $reg) . '#lettura') ?>"
              aria-selected="<?= $registro === $reg ? 'true' : 'false' ?>"><?= e($eti) ?></a>
         <?php endforeach; ?>
       </div>
@@ -203,20 +252,10 @@ $occhiello = match ($scheda['tipo'] ?? '') {
   <?php endif; ?>
 
   <?php if (($mondana ?? null) !== null): ?>
-    <?= vista('partials/lettura-mondiale', ['lettura' => $mondana]) ?>
+    <div id="lettura"><?= vista('partials/lettura-mondiale', ['lettura' => $mondana]) ?></div>
   <?php endif; ?>
 
-  <figure class="ruota-riquadro">
-    <?= (new \App\Grafica\RuotaTema($tema))->disegna() ?>
-    <figcaption>
-      Ascendente a sinistra, case in senso antiorario. Il glifo di un pianeta pu&ograve; essere
-      spostato per far posto ai vicini: la linea sottile che lo unisce alla tacca dice il grado vero.
-      <a href="<?= e(url('/carta/' . $gettone . '/ruota.svg')) ?>" download>Scarica la ruota</a>
-      come file vettoriale.
-    </figcaption>
-  </figure>
-
-  <h2>Il cielo di quell'istante</h2>
+  <h2 id="cielo">Il cielo di quell'istante</h2>
   <?php
   $altSole = (float) ($tema['corpi']['sole']['altezza'] ?? -90);
   $descCielo = \App\Cielo\Volta::cielo($altSole);
@@ -259,17 +298,17 @@ $occhiello = match ($scheda['tipo'] ?? '') {
     </dl>
   <?php endif; ?>
 
-  <h2>Griglia degli aspetti</h2>
-  <div class="tabella-scorre">
-    <?= (new \App\Grafica\GrigliaAspetti($tema))->disegna() ?>
-  </div>
+  <section class="tavole" id="tavole">
+  <h2>Le tavole</h2>
+  <p class="condotto">Tutti i numeri della carta. Ogni tavola si apre e si chiude toccando il titolo.</p>
 
-  <h2>Posizioni</h2>
+  <details class="tavola" id="posizioni" open>
+    <summary><h3>Posizioni</h3></summary>
   <div class="tabella-scorre">
     <table class="griglia">
       <thead><tr>
         <th></th><th>Corpo</th><th>Posizione</th><th class="destra">Casa</th>
-        <th class="destra">Decl.</th><th class="destra">Vel.</th><th>Dignit&agrave;</th>
+        <th class="destra">Decl.</th><th class="destra">Vel.</th>
       </tr></thead>
       <tbody>
       <?php foreach ($tema['corpi'] as $chiave => $c):
@@ -284,47 +323,16 @@ $occhiello = match ($scheda['tipo'] ?? '') {
           <td class="num destra<?= $inatt('case') ? ' incerto' : '' ?>"><?= e($rom[(int) $c['casa']]) ?></td>
           <td class="num destra"><?= e(number_format((float) $c['decl'], 2, ',', '')) ?>&deg;</td>
           <td class="num destra"><?= e(number_format((float) $c['vel_lon'], 4, ',', '')) ?></td>
-          <td class="tenue piccolo">
-            <?php if (isset($c['dignita'])): ?>
-              <?= e(implode(', ', array_map(static fn (array $v): string => $v['nome'], $c['dignita']['voci']))) ?>
-              <?php if ($c['dignita']['voci'] !== []): ?>
-                <span class="punteggio"><?= e(sprintf('%+d', (int) $c['punteggio_totale'])) ?></span>
-              <?php endif; ?>
-            <?php endif; ?>
-          </td>
         </tr>
       <?php endforeach; ?>
       </tbody>
     </table>
   </div>
-
-  <?php if ($inatt('setta')): ?>
-    <p class="nota-piccola">
-      Senza l'ora <?= e($diCosa) ?> il punteggio delle dignit&agrave; non conta la casa, e usa i signori di
-      triplicit&agrave; del giorno: non si sa se l'istante sia caduto di giorno o di notte.
-    </p>
-  <?php endif; ?>
-
-  <h2>Punti</h2>
-  <div class="tabella-scorre">
-    <table class="griglia">
-      <thead><tr><th>Punto</th><th>Posizione</th><th class="destra">Casa</th></tr></thead>
-      <tbody>
-      <?php foreach ($tema['punti'] as $chiave => $p): ?>
-        <tr class="<?= $inatt($chiave) ? 'incerto' : '' ?>">
-          <td><?= e((string) $p['nome']) ?>
-            <?php if ($inatt($chiave)): ?><span class="bollino">non attendibile</span><?php endif; ?>
-          </td>
-          <td class="num"><?= e((string) $p['posizione']) ?></td>
-          <td class="num destra"><?= e($rom[(int) $p['casa']]) ?></td>
-        </tr>
-      <?php endforeach; ?>
-      </tbody>
-    </table>
-  </div>
+  </details>
 
   <?php if ($ignota && isset($tema['arco_giornaliero'])): ?>
-    <h2>Quanto si sono mossi quel giorno</h2>
+  <details class="tavola" id="arco" open>
+    <summary><h3>Quanto si sono mossi quel giorno</h3></summary>
     <p class="condotto">
       Senza l'ora esatta, questo &egrave; il dato onesto: l'arco percorso da ogni corpo nelle
       ventiquattro ore. Dove il corpo non cambia segno, la sua posizione &egrave; certa comunque.
@@ -352,9 +360,76 @@ $occhiello = match ($scheda['tipo'] ?? '') {
         </tbody>
       </table>
     </div>
+  </details>
+
   <?php endif; ?>
 
-  <h2>Aspetti <span class="conteggio"><?= e((string) $tema['aspetti']['conteggio']['totale']) ?></span></h2>
+  <details class="tavola" id="dignita">
+    <summary><h3>Dignit&agrave; e punteggi</h3></summary>
+  <p class="condotto">
+    La tavola di William Lilly (<em>Christian Astrology</em>, 1647) per i sette pianeti che conosceva: a
+    sinistra quanto vale il grado in cui si trova, a destra in che condizione &egrave;. Ogni voce ha i suoi punti, e la
+    somma &egrave; quella scritta. Non si contano gli aspetti esatti n&eacute; le stelle fisse, che Lilly aggiungeva.
+  </p>
+  <?php
+    $voci = static fn (array $elenco): string => implode('', array_map(
+        static fn (array $v): string => '<li>' . e((string) $v['nome'])
+            . ' <span class="punteggio">' . e((int) $v['punti'] === 0 ? '0' : sprintf('%+d', (int) $v['punti'])) . '</span></li>',
+        $elenco,
+    ));
+  ?>
+  <div class="tabella-scorre">
+    <table class="griglia tavola-dignita">
+      <thead><tr><th>Pianeta</th><th>Dignit&agrave; essenziali</th><th>Condizione</th><th class="destra">Totale</th></tr></thead>
+      <tbody>
+      <?php foreach (\App\Astro\Corpi::sette() as $k):
+        $c = $tema['corpi'][$k] ?? null;
+        if (!isset($c['dignita'], $c['condizione'])) { continue; } ?>
+        <tr data-corpo="<?= e($k) ?>">
+          <td><?= e((string) $c['nome']) ?></td>
+          <td><ul class="voci-punti"><?= $voci($c['dignita']['voci']) ?></ul></td>
+          <td><ul class="voci-punti"><?= $voci($c['condizione']['voci']) ?></ul></td>
+          <td class="num destra"><strong><?= e(sprintf('%+d', (int) $c['punteggio_totale'])) ?></strong></td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+
+  <?php if ($inatt('setta')): ?>
+    <p class="nota-piccola">
+      Senza l'ora <?= e($diCosa) ?> il punteggio delle dignit&agrave; non conta la casa, e usa i signori di
+      triplicit&agrave; del giorno: non si sa se l'istante sia caduto di giorno o di notte.
+    </p>
+  <?php endif; ?>
+  </details>
+
+  <details class="tavola" id="punti">
+    <summary><h3>Punti e assi</h3></summary>
+  <div class="tabella-scorre">
+    <table class="griglia">
+      <thead><tr><th>Punto</th><th>Posizione</th><th class="destra">Casa</th></tr></thead>
+      <tbody>
+      <?php foreach ($tema['punti'] as $chiave => $p): ?>
+        <tr class="<?= $inatt($chiave) ? 'incerto' : '' ?>">
+          <td><?= e((string) $p['nome']) ?>
+            <?php if ($inatt($chiave)): ?><span class="bollino">non attendibile</span><?php endif; ?>
+          </td>
+          <td class="num"><?= e((string) $p['posizione']) ?></td>
+          <td class="num destra"><?= e($rom[(int) $p['casa']]) ?></td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+  </details>
+
+  <details class="tavola" id="aspetti">
+    <summary><h3>Aspetti</h3> <?= '<span class="conteggio">' . e((string) $tema['aspetti']['conteggio']['totale']) . '</span>' ?></summary>
+  <div class="tabella-scorre">
+    <?= (new \App\Grafica\GrigliaAspetti($tema))->disegna() ?>
+  </div>
+
   <div class="tabella-scorre">
     <table class="griglia fitta">
       <thead><tr>
@@ -378,6 +453,7 @@ $occhiello = match ($scheda['tipo'] ?? '') {
       </tbody>
     </table>
   </div>
+  </details>
 
   <?php
     $specchi = [
@@ -386,7 +462,8 @@ $occhiello = match ($scheda['tipo'] ?? '') {
     ];
   ?>
   <?php if (array_filter($specchi) !== []): ?>
-    <h2>Paralleli e antiscia</h2>
+  <details class="tavola" id="paralleli">
+    <summary><h3>Paralleli e antiscia</h3></summary>
     <p class="condotto">
       Legami che la longitudine da sola non mostra, entro un grado. Due corpi sono
       <strong>paralleli</strong> alla stessa declinazione, contro-paralleli a declinazioni opposte;
@@ -396,7 +473,7 @@ $occhiello = match ($scheda['tipo'] ?? '') {
     <div class="due">
       <?php foreach ($specchi as $titolo => $righe): ?>
         <div>
-          <h3><?= e($titolo) ?> <span class="conteggio"><?= e((string) count($righe)) ?></span></h3>
+          <h4><?= e($titolo) ?> <span class="conteggio"><?= e((string) count($righe)) ?></span></h4>
           <?php if ($righe === []): ?>
             <p class="tenue">Nessuno entro un grado.</p>
           <?php else: ?>
@@ -419,16 +496,19 @@ $occhiello = match ($scheda['tipo'] ?? '') {
         </div>
       <?php endforeach; ?>
     </div>
+  </details>
   <?php endif; ?>
 
+  <details class="tavola" id="bilanci">
+    <summary><h3>Bilanci, figura e signorie</h3></summary>
   <div class="due">
     <div>
-      <h2>Bilanci</h2>
+      <h4 class="tavola-parte">Bilanci</h4>
       <?php
       $b = $tema['bilanci']['segni'];
       $massimo = max(max($b['elementi']), max($b['modalita']));
       foreach (['elementi' => $b['elementi'], 'modalit&agrave;' => $b['modalita']] as $titolo => $gruppo): ?>
-        <h3><?= $titolo ?></h3>
+        <h4><?= $titolo ?></h4>
         <?php foreach ($gruppo as $nome => $valore): ?>
           <div class="barra" data-quota="<?= e((string) (int) round($valore / max(0.001, $massimo) * 100)) ?>">
             <span class="barra-eti el-<?= e($nome) ?>"><?= e(ucfirst($nome)) ?></span>
@@ -438,7 +518,7 @@ $occhiello = match ($scheda['tipo'] ?? '') {
         <?php endforeach;
       endforeach; ?>
 
-      <h3>Emisferi</h3>
+      <h4>Emisferi</h4>
       <?php $em = $tema['bilanci']['emisferi'] ?? null; ?>
       <?php if ($em === null): ?>
         <p class="tenue">Non determinabili: senza l'ora <?= e($diCosa) ?> non si sa dove stesse l'orizzonte,
@@ -459,7 +539,7 @@ $occhiello = match ($scheda['tipo'] ?? '') {
     </div>
 
     <div>
-      <h2>Figura e signorie</h2>
+      <h4 class="tavola-parte">Figura e signorie</h4>
       <?php $f = $tema['bilanci']['figura']; ?>
       <p class="figura-nome"><?= e((string) $f['nome']) ?></p>
       <p class="condotto"><?= e((string) $f['descrizione']) ?></p>
@@ -472,7 +552,7 @@ $occhiello = match ($scheda['tipo'] ?? '') {
       <?php
         $d = $tema['bilanci']['dispositori'];
       ?>
-      <h3>Dispositori</h3>
+      <h4>Dispositori</h4>
       <?php if ($d['dispositori_finali'] !== []): ?>
         <p>Dispositore finale: <strong><?= e(implode(', ', array_map($nomeDi, $d['dispositori_finali']))) ?></strong>
            &mdash; governa l'intera catena della carta.</p>
@@ -485,7 +565,7 @@ $occhiello = match ($scheda['tipo'] ?? '') {
       <?php endif; ?>
 
       <?php if ($tema['configurazioni'] !== []): ?>
-        <h3>Configurazioni</h3>
+        <h4>Configurazioni</h4>
         <ul class="configurazioni">
           <?php foreach ($tema['configurazioni'] as $c): ?>
             <li><strong><?= e((string) $c['nome']) ?></strong>
@@ -496,9 +576,11 @@ $occhiello = match ($scheda['tipo'] ?? '') {
       <?php endif; ?>
     </div>
   </div>
+  </details>
 
   <?php if (($tema['stelle'] ?? []) !== []): ?>
-    <h2>Stelle fisse in congiunzione</h2>
+  <details class="tavola" id="stelle">
+    <summary><h3>Stelle fisse in congiunzione</h3></summary>
     <p class="condotto">Entro un grado, con le posizioni precessate alla data della carta.</p>
     <div class="tabella-scorre">
       <table class="griglia fitta">
@@ -512,9 +594,12 @@ $occhiello = match ($scheda['tipo'] ?? '') {
         </tbody>
       </table>
     </div>
+  </details>
   <?php endif; ?>
 
-  <nav class="derivati">
+  </section>
+
+  <nav class="derivati" id="altre-carte">
     <h2>Da questa carta</h2>
     <div class="azioni">
       <a class="bottone" href="<?= e(url('/carta/' . $gettone . '/transiti')) ?>">Il cielo di oggi sopra questa carta</a>

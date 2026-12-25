@@ -45,23 +45,7 @@ final class Tema
         }
 
         // --- dignita' --------------------------------------------------------
-        foreach ($corpi as $chiave => $c) {
-            if (!in_array($chiave, Corpi::dieci(), true)) {
-                continue;
-            }
-            $corpi[$chiave]['dignita'] = Dignita::essenziali($chiave, (float) $c['lon'], $diurna);
-            $corpi[$chiave]['condizione'] = Dignita::accidentali(
-                $chiave,
-                $corpi[$chiave],
-                // Nella carta solare il Sole sta sempre in prima casa: senza
-                // questa riga prendeva +5 «angolare» su ogni carta a ora ignota.
-                $oraIgnota ? null : $corpi[$chiave]['casa'],
-                $corpi['sole'] ?? null,
-                Dignita::velocitaMedia($chiave),
-            );
-            $corpi[$chiave]['punteggio_totale'] =
-                $corpi[$chiave]['dignita']['punteggio'] + $corpi[$chiave]['condizione']['punteggio'];
-        }
+        $corpi = Dignita::giudica($corpi, $diurna, $oraIgnota);
 
         // --- aspetti ---------------------------------------------------------
         // Gli assi entrano negli aspetti ma con velocita' zero: il loro moto e'

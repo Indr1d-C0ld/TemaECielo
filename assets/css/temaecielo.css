@@ -1235,3 +1235,83 @@ details.ciclo summary h2 { display: inline; font-size: 1.15rem; }
   .domanda-rito { grid-template-columns: 1fr; }
   .domanda-rito .sfera { max-width: 13rem; margin: 0 auto; }
 }
+
+/* ── La pagina della carta ─────────────────────────────────────────────────
+   Il disegno e la sintesi si vedono senza scorrere; l'indice resta in cima; le
+   tavole si aprono e si chiudono. */
+.cartiglio > .filetto:has(+ .carta-quando) { margin: 12px 0 16px; }
+.cartiglio > h1:has(+ .filetto + .carta-quando) { margin-bottom: 0; }
+.carta-quando { font-size: 1.05rem; color: var(--testo); margin: 0 0 1rem; }
+
+.colpo-d-occhio { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1.2rem 2.2rem;
+                  align-items: center; margin: .6rem 0 1.6rem; }
+.colpo-d-occhio .ruota-riquadro { margin: 0; }
+.ruota-tascabile, .solo-stretto { display: none; }
+
+.sintesi h2 { margin-top: 0; }
+.sintesi dl { margin: 0; }
+.sintesi dl > div { padding: .55rem .5rem; border-top: 1px solid var(--filo-tenue); }
+.sintesi dt { font-size: .76rem; letter-spacing: .08em; color: var(--attenuato); }
+.sintesi dd { margin: 0; color: var(--oro-chiaro); line-height: 1.45; }
+.sintesi small { display: block; font-size: .82rem; color: var(--attenuato); }
+.sintesi .acceso { background: rgba(201, 162, 39, .14); }
+
+.indice-carta { position: sticky; top: 0; z-index: 5; margin: 0 -8px 1.8rem; padding: 0 8px;
+                background: var(--pannello); border-block: 1px solid var(--filo); }
+.indice-carta ul { list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; overflow-x: auto;
+                   scrollbar-width: none; }
+.indice-carta ul::-webkit-scrollbar { display: none; }
+.indice-carta a { display: block; padding: 11px 12px; font-size: .86rem; white-space: nowrap;
+                  text-decoration: none; color: var(--attenuato); border-bottom: 2px solid transparent; }
+.indice-carta a:hover { color: var(--oro-chiaro); }
+.indice-carta a[aria-current] { color: var(--oro); border-bottom-color: var(--oro); }
+.cartiglio :is(#carta, #ritratto, #lettura, #cielo, #tavole, #altre-carte, .tavola) { scroll-margin-top: 4rem; }
+
+.tavola { border-top: 1px solid var(--filo-tenue); }
+.tavola:last-of-type { border-bottom: 1px solid var(--filo-tenue); }
+.tavola > summary { cursor: pointer; padding: 13px 2px; color: var(--oro); }
+.tavola > summary h3 { display: inline; margin: 0; font-size: 1.12rem; }
+.tavola > summary:hover h3 { color: var(--oro-chiaro); }
+.tavola[open] { padding-bottom: 1.4rem; }
+.tavola h4 { font-weight: 400; font-size: 1.02rem; color: var(--oro); margin: 1.2rem 0 .5rem; }
+.tavola h4.tavola-parte { font-size: 1.12rem; margin-top: .4rem; }
+.tavole-tasto { margin: 0 0 1rem; }
+.tavola-dignita td { vertical-align: top; }
+.tavola-dignita th.destra { text-align: right; }
+.voci-punti { list-style: none; margin: 0; padding: 0; }
+.voci-punti .punteggio { white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .colpo-d-occhio { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .carta-quando { font-size: 1rem; margin-bottom: .6rem; }
+  .sintesi dl > div { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); gap: 0 .7rem; align-items: baseline;
+                      padding: .45rem .1rem; }
+  .sintesi dt { letter-spacing: .03em; }
+  /* La ruota arriva ai bordi dello schermo: ogni pixel serve alle scritte. */
+  .colpo-d-occhio .ruota-riquadro { margin-inline: -14px; }
+  .colpo-d-occhio figcaption { padding-inline: 14px; }
+  .colpo-d-occhio .ruota:not(.ruota-tascabile), .solo-largo { display: none; }
+  .colpo-d-occhio .ruota-tascabile { display: block; filter: none; overflow: visible; }
+  .solo-stretto { display: inline; }
+  .indice-carta { margin-inline: -15px; padding-inline: 4px; }
+  .indice-carta a { padding: 13px 11px; font-size: .9rem; }
+  /* Quattro colonne di voci non stanno in 340px: ogni pianeta va su piu' righe. */
+  .tavola-dignita thead { display: none; }
+  .tavola-dignita tr { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid var(--filo-tenue); padding: 8px 0; }
+  .tavola-dignita td { border: 0; padding: 2px 4px; }
+  .tavola-dignita td:nth-child(1) { order: 1; color: var(--oro-chiaro); }
+  .tavola-dignita td:nth-child(4) { order: 2; }
+  .tavola-dignita td:nth-child(2), .tavola-dignita td:nth-child(3) { order: 3; grid-column: 1 / -1; }
+}
+
+@media print {
+  .indice-carta, .tavole-tasto, .solo-stretto { display: none !important; }
+  .colpo-d-occhio { display: block; }
+  .colpo-d-occhio .ruota:not(.ruota-tascabile) { display: block; margin: 0 auto; }
+  .colpo-d-occhio .ruota-tascabile { display: none; }
+  /* Una tavola chiusa si stampa lo stesso. */
+  .tavola::details-content { content-visibility: visible; block-size: auto; }
+}

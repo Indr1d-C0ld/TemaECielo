@@ -52,13 +52,40 @@ final class RuotaTema
             'casa_est' => 190.0, 'casa_int' => 172.0, 'casa_num' => 181.0,
             'tela'    => 170.0,
         ],
+        // Per il telefono: lo stesso disegno, con meno cose e piu' grandi. Fuori
+        // dalla cornice resta il posto per le sigle degli assi.
+        'tascabile' => [
+            'cornice' => 376.0, 'cornice2' => 371.0,
+            'zod_est' => 371.0, 'zod_int'  => 312.0, 'segno' => 341.5,
+            'guida'   => 303.0, 'pianeta'  => 271.0, 'grado' => 226.0,
+            'casa_est' => 202.0, 'casa_int' => 164.0, 'casa_num' => 183.0,
+            'tela'    => 162.0,
+            'est_guida' => 0.0, 'est_pianeta' => 0.0, 'est_grado' => 0.0,
+        ],
+    ];
+
+    /**
+     * Le misure dei segni e delle scritte, in unita' del disegno (820 di lato).
+     *
+     * Su un telefono la ruota e' larga circa 340 pixel, cioe' il disegno si
+     * riduce a due quinti: i gradi da 11,5 unita' diventavano scritte da cinque
+     * pixel. Nell'assetto tascabile il testo piu' piccolo ne misura undici.
+     *
+     * @var array<string,array<string,float>>
+     */
+    private const MISURE = [
+        'normale'   => ['segno' => 30.0, 'pianeta' => 28.0, 'grado' => 11.5, 'casa' => 15.0, 'sigla' => 13.0, 'retro' => 13.0, 'ingombro' => 7.5],
+        'tascabile' => ['segno' => 46.0, 'pianeta' => 48.0, 'grado' => 28.0, 'casa' => 27.0, 'sigla' => 28.0, 'retro' => 22.0, 'ingombro' => 11.6],
     ];
 
     /** @var array<string,float> */
     private array $r;
 
+    /** @var array<string,float> */
+    private array $m;
+
     /**
-     * Distanza angolare minima fra due glifi.
+     * Distanza angolare minima fra due glifi, nella corona della ruota doppia.
      *
      * A 296 di raggio, un glifo da 28 unita' con un margine di respiro occupa
      * circa sei gradi e mezzo di arco. Sette e mezzo lascia il margine. Con la
@@ -82,8 +109,11 @@ final class RuotaTema
         private ?array $esterno = null,
         private array $incrociati = [],
         private string $etichettaEsterna = '',
+        private bool $tascabile = false,
     ) {
-        $this->r = self::RAGGI[$this->esterno === null ? 'singola' : 'doppia'];
+        $this->tascabile = $tascabile && $this->esterno === null;
+        $this->r = self::RAGGI[$this->tascabile ? 'tascabile' : ($this->esterno === null ? 'singola' : 'doppia')];
+        $this->m = self::MISURE[$this->tascabile ? 'tascabile' : 'normale'];
     }
 
     public function doppia(): bool
@@ -122,7 +152,7 @@ final class RuotaTema
     private function intestazione(): string
     {
         $m = self::MISURA;
-        $classe = $this->autonomo ? 'ruota ruota-autonoma' : 'ruota';
+        $classe = $this->autonomo ? 'ruota ruota-autonoma' : ($this->tascabile ? 'ruota ruota-tascabile' : 'ruota');
 
         $s = $this->autonomo
             ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $m . ' ' . $m . '" '
@@ -211,15 +241,18 @@ final class RuotaTema
     {
         $cx = self::CX; $cy = self::CY;
         $rc = $this->r['cornice']; $rc2 = $this->r['cornice2'];
+        // Un nome per assetto: la pagina della carta porta le due ruote insieme e ne
+        // nasconde una, e un gradiente cercato dentro un disegno nascosto non c'e'.
+        $id = $this->tascabile ? 'fondo-ruota-tascabile' : 'fondo-ruota';
 
         return <<<SVG
             <defs>
-              <radialGradient id="fondo-ruota">
+              <radialGradient id="{$id}">
                 <stop offset="0%" stop-color="var(--pannello, #121a3a)"/>
                 <stop offset="100%" stop-color="var(--notte, #0b1026)"/>
               </radialGradient>
             </defs>
-            <circle cx="{$cx}" cy="{$cy}" r="{$rc}" fill="url(#fondo-ruota)"/>
+            <circle cx="{$cx}" cy="{$cy}" r="{$rc}" fill="url(#{$id})"/>
             <circle cx="{$cx}" cy="{$cy}" r="{$rc}" fill="none" stroke="var(--oro, #c9a227)" stroke-width="1.6" opacity=".8"/>
             <circle cx="{$cx}" cy="{$cy}" r="{$rc2}" fill="none" stroke="var(--filo, rgba(201,162,39,.32))" stroke-width=".9"/>
             SVG;
@@ -244,9 +277,10 @@ final class RuotaTema
                 . ' stroke="var(--filo, rgba(201,162,39,.32))" stroke-width=".8"/>';
 
             [$x, $y] = Svg::punto(self::CX, self::CY, $this->r['segno'], $ruota($i * 30.0 + 15.0));
+            $lato = $this->m['segno'];
             $fuori[] = sprintf(
-                '<use href="#gl-%s" x="%.1f" y="%.1f" width="30" height="30" color="%s" opacity=".95"/>',
-                $segno['glifo'], $x - 15, $y - 15, $colore,
+                '<use href="#gl-%s" x="%.1f" y="%.1f" width="%g" height="%g" color="%s" opacity=".95"/>',
+                $segno['glifo'], $x - $lato / 2, $y - $lato / 2, $lato, $lato, $colore,
             );
         }
 
@@ -265,7 +299,8 @@ final class RuotaTema
         // Una tacca ogni grado: qui SI, a differenza dell'ornamento della home.
         // Su una carta vera servono a leggere la posizione esatta, e sono la
         // ragione per cui una carta a stampa sembra uno strumento.
-        for ($g = 0; $g < 360; $g++) {
+        // Sul telefono un grado e' largo due pixel: restano quelle ogni cinque.
+        for ($g = 0; $g < 360; $g += $this->tascabile ? 5 : 1) {
             $angolo = $ruota((float) $g);
 
             if ($g % 30 === 0) {
@@ -316,8 +351,8 @@ final class RuotaTema
             $meta = $ruota((float) $cuspide + Corpi::norma($succ - (float) $cuspide) / 2.0);
             [$x, $y] = Svg::punto(self::CX, self::CY, $this->r['casa_num'], $meta);
 
-            $fuori[] = Svg::testo($x, $y + 5, self::ROMANI[$i], [
-                'font-size' => 15, 'fill' => 'var(--attenuato, #9aa3c4)', 'letter-spacing' => '.08em',
+            $fuori[] = Svg::testo($x, $y + $this->m['casa'] / 3, self::ROMANI[$i], [
+                'font-size' => $this->m['casa'], 'fill' => 'var(--attenuato, #9aa3c4)', 'letter-spacing' => '.08em',
             ]);
         }
 
@@ -341,6 +376,9 @@ final class RuotaTema
             // Gli aspetti agli assi non si disegnano: partirebbero dal bordo e
             // attraverserebbero la tela senza dire niente di leggibile.
             if (!isset($corpi[$a['a']], $corpi[$a['b']])) {
+                continue;
+            }
+            if ($this->tascabile && array_diff([$a['a'], $a['b']], Corpi::dieci()) !== []) {
                 continue;
             }
 
@@ -381,13 +419,17 @@ final class RuotaTema
     {
         $corpi  = $this->tema['corpi'];
         $chiavi = array_keys($corpi);
+        if ($this->tascabile) {
+            // I dieci e il Nodo: asteroidi, Lilith e gli altri stanno nella tavola.
+            $chiavi = array_values(array_intersect($chiavi, [...Corpi::dieci(), 'nodo']));
+        }
 
         $veri = [];
         foreach ($chiavi as $k) {
             $veri[] = $ruota((float) $corpi[$k]['lon']);
         }
 
-        $sciolti = Svg::sciogli($veri, self::INGOMBRO);
+        $sciolti = Svg::sciogli($veri, $this->m['ingombro']);
 
         $fuori = ['<g class="corona-pianeti">'];
 
@@ -412,24 +454,29 @@ final class RuotaTema
             [$px, $py] = Svg::punto(self::CX, self::CY, $this->r['pianeta'], $mostra);
             $fuori[] = sprintf(
                 '<g class="pianeta" data-corpo="%s"><use href="#gl-%s" x="%.1f" y="%.1f" '
-                . 'width="28" height="28" color="%s"/>',
+                . 'width="%g" height="%g" color="%s"/>',
                 htmlspecialchars((string) $chiave, ENT_QUOTES),
                 Corpi::elenco()[$chiave]['glifo'] ?? 'stella',
-                $px - 14, $py - 14, $colore,
+                $px - $this->m['pianeta'] / 2, $py - $this->m['pianeta'] / 2, $this->m['pianeta'], $this->m['pianeta'], $colore,
             );
 
             $p = Corpi::scomponi((float) $c['lon']);
             [$dx, $dy] = Svg::punto(self::CX, self::CY, $this->r['grado'], $mostra);
-            $fuori[] = Svg::testo($dx, $dy + 4, sprintf('%d°%02d\'', $p['grado'], $p['primo']), [
-                'font-size' => 11.5, 'fill' => 'var(--attenuato, #9aa3c4)',
+            $scritta = $this->tascabile ? $p['grado'] . '°' : sprintf('%d°%02d\'', $p['grado'], $p['primo']);
+            $fuori[] = Svg::testo($dx, $dy + $this->m['grado'] / 3, $scritta, [
+                'font-size' => $this->m['grado'], 'fill' => 'var(--attenuato, #9aa3c4)',
             ]);
 
             if ($c['retrogrado']) {
-                [$rx, $ry] = Svg::punto(self::CX, self::CY, $this->r['grado'] - 17.0, $mostra);
+                // Nella tascabile sotto il grado non c'e' posto: il segno sta fra il glifo e lo zodiaco.
+                [$rx, $ry] = $this->tascabile
+                    ? Svg::punto(self::CX, self::CY, $this->r['zod_int'] - 8.0, $mostra + 4.2)
+                    : Svg::punto(self::CX, self::CY, $this->r['grado'] - 17.0, $mostra);
+                $lato = $this->m['retro'];
                 $fuori[] = sprintf(
-                    '<use href="#gl-retrogrado" x="%.1f" y="%.1f" width="13" height="13" '
+                    '<use href="#gl-retrogrado" x="%.1f" y="%.1f" width="%g" height="%g" '
                     . 'color="var(--tensione, #b4432f)"/>',
-                    $rx - 6.5, $ry - 6.5,
+                    $rx - $lato / 2, $ry - $lato / 2, $lato, $lato,
                 );
             }
 
@@ -608,9 +655,9 @@ final class RuotaTema
                 . '" stroke="var(--oro-chiaro, #e8d18a)" stroke-width="' . ($principale ? '1.8' : '1.2')
                 . '" opacity="' . ($principale ? '.8' : '.5') . '"/>';
 
-            [$x, $y] = Svg::punto(self::CX, self::CY, $this->r['cornice'] - 14.0, $angolo);
-            $fuori[] = Svg::testo($x, $y + 4, $sigla, [
-                'font-size' => 13, 'fill' => 'var(--oro-chiaro, #e8d18a)',
+            [$x, $y] = Svg::punto(self::CX, self::CY, $this->r['cornice'] + ($this->tascabile ? 14.0 : -14.0), $angolo);
+            $fuori[] = Svg::testo($x, $y + $this->m['sigla'] / 3, $sigla, [
+                'font-size' => $this->m['sigla'], 'fill' => 'var(--oro-chiaro, #e8d18a)',
                 'letter-spacing' => '.12em', 'font-weight' => '400',
             ]);
         }
