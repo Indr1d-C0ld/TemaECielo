@@ -1315,3 +1315,43 @@ details.ciclo summary h2 { display: inline; font-size: 1.15rem; }
   /* Una tavola chiusa si stampa lo stesso. */
   .tavola::details-content { content-visibility: visible; block-size: auto; }
 }
+
+/* ── Il calendario dei transiti ─────────────────────────────────────────── */
+.filtri input[type="month"], .filtri input[type="date"] { background: var(--velo); color: var(--testo); border: 1px solid var(--filo);
+                  padding: 8px 10px; font: inherit; color-scheme: dark; }
+[data-veste="pergamena"] .filtri input { color-scheme: light; }
+.scelta-marte { display: inline-flex; gap: 8px; align-items: center; padding: 8px 4px; }
+.striscia-tempo { margin: 1rem 0 2.2rem; }
+.striscia-riga { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 0 1rem; align-items: center;
+                 border-bottom: 1px solid var(--filo-tenue); }
+.striscia-nome { display: flex; align-items: center; gap: 6px; padding: 5px 0; font-size: .92rem; }
+.striscia-nome > span { color: var(--testo); }
+.striscia { display: block; width: 100%; height: 26px; }
+.striscia path { fill: none; vector-effect: non-scaling-stroke; }
+.striscia-mese { stroke: var(--filo-tenue); stroke-width: 1; }
+.striscia-esatto { stroke: currentColor; stroke-width: 3; }
+.striscia-oggi { stroke: var(--oro-chiaro); stroke-width: 1; stroke-dasharray: 2 2; }
+.striscia-dodici { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.striscia-dodici i { font-style: normal; font-size: .76rem; color: var(--attenuato); padding: 4px 0; }
+.calendario-mese { text-transform: capitalize; margin: 1.8rem 0 .4rem; }
+.calendario-date, .calendario-altri { list-style: none; margin: 0; padding: 0; }
+.calendario-date li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; padding: .8rem 0;
+                      border-top: 1px solid var(--filo-tenue); break-inside: avoid; }
+.calendario-date p { margin: 0; }
+.calendario-giorno { display: block; text-align: center; text-decoration: none; border: 1px solid var(--filo); padding: 5px 0;
+                     align-self: start; line-height: 1.2; }
+.calendario-giorno strong { display: block; font-size: 1.4rem; font-weight: 400; color: var(--oro-chiaro); }
+.calendario-giorno small { color: var(--attenuato); }
+.calendario-giorno:hover { border-color: var(--oro); }
+.calendario-nome { font-size: 1.08rem; }
+.calendario-nome .bollino { margin-left: .4rem; }
+.calendario-altri li { padding: .5rem 0; border-top: 1px solid var(--filo-tenue); }
+.calendario-altri .piccolo { display: block; }
+.calendario-salti { margin-top: 2rem; }
+
+@media (max-width: 720px) {
+  .striscia-riga { grid-template-columns: minmax(0, 1fr); padding-bottom: 5px; }
+  .striscia-mesi { position: sticky; top: 0; z-index: 2; background: var(--pannello); padding: 0; }
+  .striscia-mesi > span:first-child { display: none; }
+  .striscia-dodici i { font-size: .7rem; }
+}

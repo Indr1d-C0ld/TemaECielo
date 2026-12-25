@@ -129,6 +129,20 @@ final class Motore
     }
 
     /**
+     * Le date esatte dei transiti di una carta.
+     *
+     * Non si conserva niente: una carta per un periodo qualunque sono troppe
+     * domande diverse, e la risposta si ricalcola in un attimo.
+     *
+     * @param array<string,mixed> $dati
+     * @return array<string,mixed>
+     */
+    public function transiti(array $dati): array
+    {
+        return $this->invoca(['operazione' => 'transiti'] + $dati);
+    }
+
+    /**
      * I calcoli dell'astrologia mondiale: l'anno (ingressi e lunazioni), le
      * eclissi, i cicli dei lenti.
      *

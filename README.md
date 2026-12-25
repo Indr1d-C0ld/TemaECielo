@@ -20,6 +20,7 @@ NASA. Niente è approssimato e niente è inventato.
 | | |
 |---|---|
 | **Tema natale** | 10 pianeti più Chirone, Lilith, Nodi, Vertex, Parte di Fortuna e i quattro asteroidi maggiori. Undici sistemi di case. I cinque aspetti maggiori, con applicativo/separativo (il motore sa calcolare anche i minori, ma le pagine non li mostrano). Dignità essenziali e accidentali col punteggio di Lilly. Paralleli e contro-paralleli di declinazione, antiscia e contrantiscia, in una tabella propria. Configurazioni. |
+| **Calendario dei transiti** | Dodici mesi di date esatte dei pianeti lenti sulla propria carta, con le strisce del periodo, i passaggi retrogradi numerati e l'esportazione `.ics`. Vedi [Il calendario dei transiti](#il-calendario-dei-transiti). |
 | **La ruota** | SVG generato dal server: funziona senza JavaScript, si stampa nitida, si scarica come file unico. Anti-collisione dei glifi con linea guida al grado vero. Sul telefono se ne disegna una apposta, con meno corpi e scritte grandi. |
 | **La volta celeste** | Il cielo *vero* di quell'istante: le 3.229 stelle fino alla magnitudine 5,6 — tutte quelle che un occhio vede sotto un buon cielo — scelte fra le 8.872 del catalogo e disegnate se stanno sopra l'orizzonte, 88 costellazioni, eclittica, pianeti, la Luna nella fase e nell'inclinazione giuste, e il colore del cielo che segue l'altezza del Sole. |
 | **Il cielo, da dove e quando vuoi** | La volta si ingrandisce fino a dodici volte e si sposta — rotella, trascinamento, pizzico, tastiera — agendo sul `viewBox` dell'SVG: nessuna richiesta al server, e ingrandire mostra davvero più dettaglio invece di sgranare. Luogo a scelta fra 287.039, dalla ricerca per nome o dalla mappa; data e ora dal 1800 al 2399, con salti di dieci minuti, un'ora, un giorno. Ogni cielo ha un indirizzo proprio, che si salva e si manda. |
@@ -34,7 +35,7 @@ NASA. Niente è approssimato e niente è inventato.
 | **Comunità** | Guestbook con due voti distinti (gradimento e attinenza), moderazione, statistiche pubbliche aggregate. |
 | **Regia** | Pannello per corpus, pagine redazionali, impostazioni, blocchi, registro accessi geolocalizzato offline. Tutte le carte salvate consultabili, e da ognuna una scheda per l'archivio. |
 
-**523 prove di regressione**, che non confrontano i risultati con altri programmi di
+**540 prove di regressione**, che non confrontano i risultati con altri programmi di
 astrologia — potrebbero sbagliare insieme — ma con fatti verificabili: agli equinozi il Sole
 risulta a 0° entro un centesimo di grado, la Stella Polare sta a un'altezza pari alla
 latitudine, a Longyearbyen il Sole non tramonta a giugno, l'equinozio del 2026 cade alle 14:46
@@ -247,6 +248,27 @@ salvate, quindi anche le carte vecchie seguono la tavola di oggi e il database n
 **Un signore dell'Ascendente solo.** È quello tradizionale, dappertutto: nella sintesi, nel
 ritratto e nella lettura. Quando ce n'è uno moderno diverso (Plutone per lo Scorpione, Urano per
 l'Acquario, Nettuno per i Pesci) è nominato come *reggente moderno*.
+
+## Il calendario dei transiti
+
+![Il calendario dei transiti di Victor Hugo: una striscia per ogni transito, dodici mesi](docs/immagini/calendario-transiti.png)
+
+La pagina dei transiti dice che cosa c'è in cielo un certo giorno; il **calendario** risponde alla
+domanda opposta, *quando?* Da ogni carta (`/carta/{gettone}/calendario`) si aprono dodici mesi, da
+un mese a scelta, con le date in cui Giove, Saturno, Urano, Nettuno e Plutone — e volendo Marte —
+fanno un aspetto maggiore **esatto** ai dieci pianeti, all'Ascendente e al Medio Cielo.
+
+- **A colpo d'occhio**, una striscia per transito: quanto dura entro un grado, e la tacca del giorno esatto.
+- **Le date**, mese per mese, con l'ora italiana, il periodo e il numero del passaggio: un pianeta
+  che retrocede tocca lo stesso punto tre volte, e «2 di 3» conta anche quelli fuori dai dodici mesi.
+- **In corso, senza giorno esatto**: chi si ferma prima di arrivare, o è esatto prima o dopo.
+- **Nella propria agenda**: un file `.ics` (RFC 5545) per Google Calendar, Apple e Outlook, con eventi
+  di un giorno intero che non occupano l'orario. Il gettone della carta non c'è: un calendario si
+  condivide facilmente, e il gettone è la chiave.
+
+Con l'ora ignota mancano Ascendente, Medio Cielo e Luna; con l'ora approssimativa la pagina avverte
+che le date sugli assi si spostano. La ricerca (`src/Astro/Transiti.php`) è provata su un cielo
+inventato, sui tre ingressi pubblicati di Saturno in Ariete e contro le posizioni del motore.
 
 ## Il ritratto
 
@@ -533,7 +555,7 @@ db/semi/             il corpus interpretativo e le 273 voci dell'archivio, i fra
                      i 78 tarocchi
 deploy/              bootstrap, installazione, conf Apache
 docs/                DESIGN.md (il progetto per esteso), FONTI.md
-tests/               523 prove di regressione in 18 file
+tests/               540 prove di regressione in 19 file
 ```
 
 ---

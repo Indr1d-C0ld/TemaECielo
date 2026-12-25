@@ -38,6 +38,7 @@ final class Worker
             'anno'      => $this->annoMondiale($domanda),
             'eclissi'   => $this->eclissi($domanda),
             'cicli'     => $this->cicli($domanda),
+            'transiti'  => $this->transiti($domanda),
             default     => throw new RuntimeException('Operazione sconosciuta: ' . (string) ($domanda['operazione'] ?? '')),
         };
     }
@@ -734,6 +735,27 @@ final class Worker
         }
 
         return $fuori;
+    }
+
+    /**
+     * Le date esatte dei transiti: la ricerca sta in Transiti, qui c'e' il cielo.
+     *
+     * @param array<string,mixed> $d
+     * @return array<string,mixed>
+     */
+    private function transiti(array $d): array
+    {
+        $da = (float) $d['jd_da'];
+        $elenco = Corpi::elenco();
+
+        return ['ok' => true, 'transiti' => Transiti::cerca(
+            fn (string $corpo, float $t): float => $this->swe->posizione($t, $elenco[$corpo]['ipl'])['lon'],
+            array_values(array_intersect((array) $d['corpi'], ['marte', ...Transiti::LENTI])),
+            array_map(floatval(...), (array) $d['bersagli']),
+            $da,
+            // Due anni al massimo: la pagina ne chiede uno.
+            min((float) $d['jd_a'], $da + 731.0),
+        )];
     }
 
     /** Un angolo ridotto a [-180, 180). */

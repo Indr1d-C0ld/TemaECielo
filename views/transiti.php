@@ -26,6 +26,8 @@ $oggi = date('Y-m-d');
     <?php endif; ?>
   </form>
 
+  <p class="nota-piccola"><a href="<?= e(url('/carta/' . $gettone . '/calendario') . '?da=' . substr($quando, 0, 7)) ?>">Calendario dei transiti</a>: le date esatte dei dodici mesi da qui in avanti.</p>
+
   <figure class="ruota-riquadro">
     <?= (new \App\Grafica\RuotaTema($temaA, false, null, $cielo, $aspetti,
           mb_strtoupper(date('j/n/Y', strtotime($quando)), 'UTF-8')))->disegna() ?>
